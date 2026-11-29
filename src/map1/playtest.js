@@ -332,6 +332,71 @@ function buildGame() {
   }).observe(arenaHost);
   setControls(false);
   draw();
+
+  if (import.meta.env.DEV || new URLSearchParams(location.search).get('e2e') === '1') {
+    window.__map1 = {
+      get state() {
+        return {
+          running,
+          elapsed: game.elapsed,
+          timeLeft: game.timeLeft,
+          score: game.score.score,
+          delivered: game.delivered,
+          missed: game.missed,
+          combo: game.combo.streak,
+          dashReady: game.dashReady,
+          hint: game.hint,
+          player: { x: game.player.x, z: game.player.z },
+          facing: { x: game.facing.x, z: game.facing.z },
+          held: game.held
+            ? game.held.kind === 'vehicle'
+              ? { kind: 'vehicle', vehicleId: game.held.vehicle.id }
+              : { kind: 'order', orderId: game.held.order.id }
+            : null,
+          stations: Object.fromEntries(
+            Object.entries(MAP1).map(([key, st]) => [key, { x: st.position.x, z: st.position.z }]),
+          ),
+          vehicles: game.vehicles.map(v => ({
+            id: v.id,
+            type: v.type,
+            station: v.station,
+            position: { x: v.position.x, z: v.position.z },
+            dirt: v.model.dirt,
+            battery: v.model.battery,
+            state: v.model.state,
+            canExport: v.model.canExport,
+            orders: v.orders.map(o => ({
+              id: o.id,
+              kind: o.kind,
+              vehicleType: o.vehicleType,
+              tier: o.tier,
+              slots: o.slots,
+              deadline: o.deadline,
+            })),
+          })),
+          waiting: game.waiting.map(o => ({
+            id: o.id,
+            kind: o.kind,
+            vehicleType: o.vehicleType,
+            tier: o.tier,
+            slots: o.slots,
+            deadline: o.deadline,
+            position: { x: o.position.x, z: o.position.z },
+          })),
+          onFloor: game.onFloor.map(o => ({
+            id: o.id,
+            kind: o.kind,
+            vehicleType: o.vehicleType,
+            tier: o.tier,
+            slots: o.slots,
+            deadline: o.deadline,
+            position: { x: o.position.x, z: o.position.z },
+          })),
+          departures: game.departures.length,
+        };
+      },
+    };
+  }
 }
 
 try {
