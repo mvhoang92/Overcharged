@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960" role="img" aria-labelledby="t2 d2">
+  <title id="t2">Bếp Xanh Bão Táp · Concept Chợ Đêm Neon Sài Gòn</title>
+  <desc id="d2">Phong cách tương phản cao: đường phố đêm xanh tím, bảng hiệu neon ấm, xe Xanh SM phát sáng cyan và bếp rực lửa vàng.</desc>
+  <defs>
+    <linearGradient id="nightRoad" x2="0" y2="1"><stop stop-color="#191d32"/><stop offset="1" stop-color="#272c48"/></linearGradient>
+    <linearGradient id="nightFloor" x2=".5" y2="1"><stop stop-color="#3c2a3e"/><stop offset="1" stop-color="#2a1f2e"/></linearGradient>
+    <linearGradient id="jadeGlow" x2=".5" y2="1"><stop stop-color="#5ff5f0"/><stop offset="1" stop-color="#00a896"/></linearGradient>
+    <pattern id="nightTiles" width="60" height="48" patternUnits="userSpaceOnUse" patternTransform="skewX(-8)">
+      <path d="M0 48V0h60" fill="none" stroke="#624666" stroke-width="1.5" opacity=".45"/>
+    </pattern>
+  </defs>
+
+  <!-- Night skyline + neon shop signs -->
+  <rect width="540" height="114" fill="#121424"/>
+  <rect x="24" y="42" width="128" height="44" rx="8" fill="#1e1b36" stroke="#ff6b9d" stroke-width="3"/>
+  <text x="88" y="69" fill="#ff9cc0" font-family="system-ui,sans-serif" font-size="15" font-weight="900" text-anchor="middle">PHỞ ĐÊM</text>
+  <rect x="206" y="38" width="130" height="48" rx="8" fill="#152b30" stroke="#5ff5f0" stroke-width="3"/>
+  <text x="271" y="67" fill="#81fbf7" font-family="system-ui,sans-serif" font-size="15" font-weight="900" text-anchor="middle">XANH SM</text>
+  <rect x="384" y="42" width="132" height="44" rx="8" fill="#2e1f1b" stroke="#fdcb6e" stroke-width="3"/>
+  <text x="450" y="69" fill="#ffe6a1" font-family="system-ui,sans-serif" font-size="15" font-weight="900" text-anchor="middle">CƠM TẤM</text>
+
+  <!-- Lantern string -->
+  <path d="M0 98q135 18 270 0t270 0" fill="none" stroke="#524d70" stroke-width="2.5"/>
+  <g>
+    <circle cx="70" cy="105" r="9" fill="#ff7675"/><circle cx="170" cy="104" r="9" fill="#fdcb6e"/>
+    <circle cx="370" cy="104" r="9" fill="#fdcb6e"/><circle cx="470" cy="105" r="9" fill="#ff7675"/>
+  </g>
+
+  <!-- Night Road + Glowing Cyan Pickup Bays -->
+  <rect y="114" width="540" height="190" fill="url(#nightRoad)"/>
+  <path d="M0 162h540" stroke="#58618a" stroke-width="3" stroke-dasharray="28 20"/>
+  <rect x="38" y="182" width="212" height="96" rx="14" fill="#00d2d3" fill-opacity=".14" stroke="#5ff5f0" stroke-width="3"/>
+  <rect x="290" y="182" width="212" height="96" rx="14" fill="#00d2d3" fill-opacity=".14" stroke="#5ff5f0" stroke-width="3"/>
+
+  <!-- Glowing Scooter + Driver at Bay 1 -->
+  <g transform="translate(144 232)">
+    <ellipse cx="0" cy="24" rx="68" ry="14" fill="#00d2d3" opacity=".22"/>
+    <circle cx="-38" cy="12" r="16" fill="#181c28" stroke="#535c75" stroke-width="3.5"/>
+    <circle cx="38" cy="12" r="16" fill="#181c28" stroke="#535c75" stroke-width="3.5"/>
+    <rect x="-56" y="-22" width="38" height="30" rx="6" fill="#00b894" stroke="#111" stroke-width="3"/>
+    <path d="M-24 8h64q16 0 16 14H-30z" fill="url(#jadeGlow)" stroke="#111" stroke-width="3"/>
+    <rect x="20" y="-26" width="14" height="36" rx="6" fill="#00a896" stroke="#111" stroke-width="3"/>
+    <!-- Headlight cone -->
+    <path d="m34-18 84-20v44z" fill="#fff099" opacity=".2"/>
+    <circle cx="34" cy="-16" r="6" fill="#fff099"/>
+    <!-- Driver -->
+    <rect x="-12" y="-38" width="26" height="28" rx="8" fill="#00b894" stroke="#111" stroke-width="3"/>
+    <circle cx="2" cy="-50" r="16" fill="#ffc59e" stroke="#111" stroke-width="3"/>
+    <path d="M-16-50a18 18 0 0 1 36 0z" fill="url(#jadeGlow)" stroke="#111" stroke-width="3"/>
+  </g>
+  <!-- Neon Ticket Bay 1 -->
+  <g transform="translate(144 134)">
+    <rect x="-64" y="-22" width="128" height="44" rx="10" fill="#15192b" stroke="#fdcb6e" stroke-width="2.5"/>
+    <text x="0" y="-2" fill="#ffeaa7" font-family="system-ui,sans-serif" font-size="13" font-weight="800" text-anchor="middle">Phở Bò Đêm</text>
+    <rect x="-48" y="8" width="96" height="6" rx="3" fill="#2f354d"/><rect x="-48" y="8" width="70" height="6" rx="3" fill="#5ff5f0"/>
+  </g>
+
+  <!-- Night Sidewalk & Warm Lit Kitchen Floor -->
+  <rect y="302" width="540" height="38" fill="#4f4b66"/>
+  <rect y="340" width="540" height="472" fill="url(#nightFloor)"/>
+  <rect y="340" width="540" height="472" fill="url(#nightTiles)"/>
+  <!-- Warm overhead kitchen spotlight glow -->
+  <ellipse cx="270" cy="520" rx="220" ry="150" fill="#ff9f43" opacity=".15"/>
+
+  <!-- Warm wood & stainless island glowing under night light -->
+  <rect x="90" y="458" width="360" height="84" rx="14" fill="#633f3b" stroke="#1d141c" stroke-width="4"/>
+  <rect x="86" y="424" width="368" height="60" rx="14" fill="#d9935b" stroke="#1d141c" stroke-width="4"/>
+  <!-- Glowing Phở Pot -->
+  <g transform="translate(270 450)">
+    <ellipse cx="0" cy="0" rx="36" ry="22" fill="#b2bec8" stroke="#1d141c" stroke-width="3.5"/>
+    <ellipse cx="0" cy="-2" rx="27" ry="15" fill="#e67e22" stroke="#1d141c" stroke-width="2.5"/>
+    <path d="M-12-26q-8-8 0-16m24 16q8-8 0-16" stroke="#ffeaa7" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Glowing Green Eco Box -->
+  <g transform="translate(384 452)">
+    <rect x="-26" y="-16" width="52" height="32" rx="7" fill="#00b894" stroke="#1d141c" stroke-width="3"/>
+    <rect x="-26" y="-16" width="52" height="12" rx="6" fill="#55efc4" stroke="#1d141c" stroke-width="2.5"/>
+  </g>
+
+  <!-- Chef Na (Coral apron glowing warmly) -->
+  <g transform="translate(270 622)">
+    <ellipse cx="0" cy="34" rx="32" ry="10" fill="#140c18" opacity=".45"/>
+    <rect x="-20" y="-26" width="40" height="44" rx="12" fill="#00cec9" stroke="#140c18" stroke-width="3.5"/>
+    <rect x="-15" y="-18" width="30" height="36" rx="8" fill="#ff6b6b" stroke="#140c18" stroke-width="3"/>
+    <circle cx="0" cy="-46" r="24" fill="#ffc59e" stroke="#140c18" stroke-width="3.5"/>
+    <path d="M-24-48q4-24 26-24 22 0 22 24-12-10-48 0z" fill="#704024" stroke="#140c18" stroke-width="3"/>
+    <circle cx="-8" cy="-45" r="3.2" fill="#140c18"/><circle cx="8" cy="-45" r="3.2" fill="#140c18"/>
+  </g>
+
+  <!-- HUD & Dock -->
+  <rect x="14" y="10" width="512" height="36" rx="12" fill="#101324" fill-opacity=".9" stroke="#5ff5f0" stroke-width="2"/>
+  <text x="32" y="34" fill="#fdcb6e" font-family="system-ui,sans-serif" font-size="15" font-weight="800">★ 2,400</text>
+  <text x="270" y="34" fill="#ff7675" font-family="system-ui,sans-serif" font-size="15" font-weight="800" text-anchor="middle">Combo x4</text>
+  <text x="506" y="34" fill="#5ff5f0" font-family="system-ui,sans-serif" font-size="15" font-weight="800" text-anchor="end">01:45</text>
+
+  <rect y="812" width="540" height="148" fill="#14172b"/>
+  <path d="M0 814h540" stroke="#5ff5f0" stroke-width="3"/>
+  <circle cx="86" cy="886" r="44" fill="#1f2440" stroke="#5ff5f0" stroke-width="2.5"/>
+  <circle cx="86" cy="886" r="20" fill="#5ff5f0"/>
+  <circle cx="388" cy="892" r="32" fill="#ff9f43" stroke="#101324" stroke-width="3"/>
+  <text x="388" y="896" fill="#1f1103" font-family="system-ui,sans-serif" font-size="11" font-weight="800" text-anchor="middle">NÉM</text>
+  <circle cx="468" cy="886" r="40" fill="#55efc4" stroke="#101324" stroke-width="3.5"/>
+  <text x="468" y="891" fill="#06281e" font-family="system-ui,sans-serif" font-size="12" font-weight="800" text-anchor="middle">CẦM/ĐẶT</text>
+</svg>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12211e">
+  <link rel="icon" href="data:,">
+  <title>Overcharged · Preview entity 3D</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #edf6e9;
+      background: #111e1b;
+      --muted: #a1b9af;
+      --mint: #b6ef89;
+      --border: #354b43;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #f7c86a; outline-offset: 3px; }
+    main { width: min(1180px, 100% - 40px); margin: auto; padding: 40px 0; }
+    .eyebrow { color: var(--mint); text-transform: uppercase; font-size: .69rem; font-weight: 750; letter-spacing: .17em; }
+    h1 { margin: 6px 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.055em; line-height: 1.04; }
+    header p, .section-heading p, .detail p, .footnote { color: var(--muted); }
+    header p { margin: 12px 0 0; max-width: 60ch; }
+    .layout { display: grid; grid-template-columns: minmax(300px, 355px) minmax(0, 1fr); gap: 32px; margin-top: 32px; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    h2 { font-size: 1rem; margin: 0; }
+    .section-heading p { margin: 0; font-size: .75rem; text-align: right; }
+    .phone { overflow: hidden; border: 1px solid var(--border); border-radius: 24px; background: #192c26; }
+    .hud { display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: .78rem; font-weight: 700; }
+    .hud span:last-child { color: var(--mint); font-variant-numeric: tabular-nums; }
+    .arena { position: relative; width: 100%; aspect-ratio: 1 / 1.33; background: #233a30; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .marker, .bubble { position: absolute; pointer-events: none; white-space: nowrap; transform: translate(-50%, -100%); }
+    .marker { background: #152822; color: #e4f8ed; border: 1px solid #688278; border-radius: 6px; padding: 2px 5px; font-size: clamp(.56rem, 2.4vw, .68rem); font-weight: 750; }
+    .cargo-size { background: #152822; color: #ffd365; padding: 1px 4px; }
+    .vehicle-load { display: flex; gap: 3px; align-items: center; padding: 3px 5px; color: #fff; background: #186c55; border-color: #b9ecd2; }
+    .vehicle-load[data-kind="cargo"] { background: #4a3a69; border-color: #d8c3ff; }
+    .vehicle-load[hidden] { display: none; }
+    .vehicle-load svg { width: 14px; height: 14px; }
+    .bubble { background: #fffaf0; color: #213a31; border: 2px solid #919c88; border-radius: 9px; padding: 2px 4px; display: flex; align-items: center; gap: 3px; }
+    .bubble[hidden] { display: none; }
+    .bubble.vip { background: #ffd365; border-color: #8a5a16; }
+    .bubble svg { width: 16px; height: 16px; }
+    .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0 0; }
+    .examples .bubble { position: static; transform: none; }
+    .examples .caption { margin-right: 3px; color: var(--muted); font-size: .75rem; }
+    .controls { display: flex; align-items: center; justify-content: space-between; min-height: 110px; padding: 10px 16px; border-top: 1px solid var(--border); }
+    .stick { width: 57px; aspect-ratio: 1; display: grid; place-items: center; border: 1px dashed #77948a; border-radius: 50%; }
+    .stick::after { content: ''; width: 24px; aspect-ratio: 1; border-radius: 50%; background: #79988b; }
+    .arc { display: grid; grid-template-columns: 46px 58px; grid-template-rows: 32px 47px; gap: 4px 7px; align-items: end; justify-items: center; }
+    .control { display: grid; place-items: center; border-radius: 50%; font-weight: 800; background: #324e43; border: 1px solid #688278; aspect-ratio: 1; white-space: nowrap; }
+    .dash { grid-column: 2; width: 38px; font-size: 9px; }
+    .scrub { width: 46px; font-size: 10px; }
+    .hold { width: 58px; font-size: 10px; background: #bfed9c; border-color: #dff4cb; color: #183221; transform: translateY(7px); }
+    .footnote { font-size: .77rem; line-height: 1.5; }
+    .departure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+    .departure label { color: var(--muted); font-size: .78rem; }
+    .departure select { font: inherit; min-height: 40px; margin-left: 6px; border: 1px solid var(--border); border-radius: 9px; padding: 7px; color: inherit; background: #192c26; }
+    .departure button { min-height: 40px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; background: #263e33; font-size: .78rem; }
+    .departure button:disabled { cursor: default; opacity: .65; }
+    .departure [role="status"] { flex-basis: 100%; color: var(--muted); font-size: .76rem; }
+    .studio { border: 1px solid var(--border); border-radius: 22px; overflow: hidden; background: #192c26; }
+    .viewer { position: relative; height: clamp(240px, 31vw, 345px); background: #223e35; touch-action: none; cursor: grab; }
+    .viewer:active { cursor: grabbing; }
+    .rotate-buttons { position: absolute; bottom: 12px; right: 12px; display: flex; gap: 5px; }
+    .rotate-buttons button { background: #162b23; border: 1px solid #688278; border-radius: 8px; width: 42px; height: 42px; font-size: 1.22rem; }
+    .detail { padding: 15px 18px; min-height: 92px; }
+    .detail strong { font-size: 1.13rem; }
+    .detail p { margin: 4px 0 0; font-size: .83rem; line-height: 1.4; }
+    .choices h3 { margin: 14px 0 7px; color: var(--muted); font-size: .73rem; font-weight: 650; }
+    .choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice-row button { border: 1px solid var(--border); border-radius: 9px; background: #192c26; padding: 7px 10px; min-height: 36px; font-size: .78rem; }
+    .choice-row button[aria-pressed="true"] { background: var(--mint); border-color: var(--mint); color: #183221; font-weight: 700; }
+    .pose-controls { margin-top: 10px; }
+    .pose-controls button { min-height: 40px; }
+    #error { grid-column: 1 / -1; padding: 12px; background: #44291f; border-radius: 10px; }
+    .concept-review { margin-top:24px; padding:16px; border:1px solid var(--border); border-radius:16px; }
+    .concept-review a {color:var(--mint)}
+    .concept-plates {display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:12px 0}
+    .concept-plates img {display:block;width:100%;height:175px;object-fit:contain;background:#243630;border-radius:8px;margin-bottom:5px}
+    @media (max-width: 750px) {
+      main { width: min(480px, 100% - 28px); padding: 24px 0; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 22px; }
+      .inspector { grid-row: 1; }
+      .phone { max-width: 355px; margin-inline: auto; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="bike" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-7h4l5 7h-6l-4-5m9 1-2-7h4"/></g></symbol>
+    <symbol id="car" viewBox="0 0 24 24"><path d="M3 15v-4l3-5h12l3 5v7h-3v-2H6v2H3zM6 11h12l-1.5-3H7.5z" fill="currentColor" fill-rule="evenodd"/><path d="M6 14h2m8 0h2" stroke="#f7efcd" stroke-width="1.5"/></symbol>
+    <symbol id="national-road" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="3" fill="#246987"/><text x="12" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="white">QL</text></symbol>
+    <symbol id="country" viewBox="0 0 24 24"><path d="M5 22c0-6 13-6 13-12 0-3-4-5-8-8" fill="none" stroke="#a95d2b" stroke-width="4" stroke-linecap="round"/><path d="M3 7l3-5 3 5zm11 15 4-6 4 6z" fill="#388456"/></symbol>
+    <symbol id="load-passenger" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.5" fill="currentColor"/><path d="M5 21v-3a7 7 0 0 1 14 0v3z" fill="currentColor"/></symbol>
+    <symbol id="load-cargo" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM9 6v5h6V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <div class="eyebrow">Overcharged / Concept 3D</div>
+      <h1>Trạm Quận 1</h1>
+      <p>Xoay từng mẫu để xem dáng, màu và độ nổi khối. Khung dọc bên cạnh cho thấy các mẫu khi đặt chung trên sân chơi.</p>
+    </header>
+    <section class="concept-review" id="map-study" aria-labelledby="study-title">
+      <div class="eyebrow">Concept hiện hành · v2</div><h2 id="study-title">Bếp Xanh Bão Táp · 2D hoạt hình</h2>
+      <div class="concept-plates">
+        <a href="generated/v2-first-delivery.svg"><img src="generated/v2-first-delivery.svg" alt="Chuyến đầu: chảo trứng và hộp bánh mì cạnh ô giao cho tài xế xe máy">Chuyến bánh mì đầu tiên · concept không chữ</a>
+        <a href="generated/v2-portrait-ingame.jpg"><img src="generated/v2-portrait-ingame.jpg" alt="Khung game dọc gồm làn đón xe, bếp và điều khiển">Bố cục dọc 9:16</a>
+        <a href="cartoon-characters.html"><img src="generated/v2-chefs-and-drivers.jpg" alt="Các đầu bếp và tài xế Xanh SM">Nhân vật hoạt hình</a>
+        <a href="generated/v2-ingredients-dishes.jpg"><img src="generated/v2-ingredients-dishes.jpg" alt="Bảng nguyên liệu và món Việt">Nguyên liệu và món ăn</a>
+      </div>
+      <a href="bep-xanh-preview.html">Chơi thử bếp 2D →</a>
+      <p class="footnote">Sân và mẫu 3D bên dưới là bản Trạm Quận 1 trước đây.</p>
+    </section>
+    <div class="layout">
+      <section aria-labelledby="arena-title">
+        <div class="section-heading"><h2 id="arena-title">Trong màn hình dọc</h2><p>Camera cố định · trọn sân</p></div>
+        <div class="phone">
+          <div class="hud"><span>QUẬN 1 · CA SÁNG</span><span>01:42 · 200 điểm</span></div>
+          <div id="arena" class="arena">
+            <span class="marker" data-anchor="exit">XUẤT BẾN</span>
+            <span class="marker" data-anchor="charge">SẠC</span>
+            <span class="marker" data-anchor="wash">RỬA XE</span>
+            <span class="marker" data-anchor="intake">NHẬP XE</span>
+            <span class="marker" data-anchor="belt">BĂNG CHUYỀN</span>
+            <span class="bubble" data-anchor="customer" role="img" aria-label="Khách yêu cầu xe máy"><svg aria-hidden="true"><use href="#bike"/></svg></span>
+            <span class="bubble vip" data-anchor="parcel" role="img" aria-label="Hàng VIP yêu cầu ô tô"><svg aria-hidden="true"><use href="#car"/></svg></span>
+            <span class="marker cargo-size" data-anchor="cargo-size" hidden></span>
+            <span id="vehicle-load" class="marker vehicle-load" role="img" hidden><svg aria-hidden="true"><use href="#load-passenger"/></svg><span></span></span>
+          </div>
+          <div class="controls" aria-label="Vùng điều khiển minh họa, tách khỏi sân">
+            <span class="stick" aria-hidden="true"></span>
+            <div class="arc" aria-hidden="true"><span class="control dash">LƯỚT</span><span class="control scrub">CỌ</span><span class="control hold">CẦM / ĐẶT</span></div>
+          </div>
+        </div>
+        <p class="footnote">Chọn mẫu khách hoặc hàng để xem ngay trên băng chuyền. Sân chơi và nút điều khiển nằm ở hai vùng riêng.</p>
+        <div class="departure" role="group" aria-label="Xem xe xuất chuyến">
+          <label>Xe <select id="departure-vehicle"><option value="bike">Xe máy</option><option value="taxi">Ô tô</option></select></label>
+          <button type="button" data-departure="passenger">Chở khách</button>
+          <button type="button" data-departure="cargo">Chở hàng</button>
+          <span id="departure-status" role="status">Chọn xe, rồi bấm Chở khách hoặc Chở hàng.</span>
+        </div>
+      </section>
+      <section class="inspector" aria-labelledby="studio-title">
+        <div class="section-heading"><h2 id="studio-title">Xem từng entity</h2><p>Kéo để xoay · nút xoay ở góc dưới</p></div>
+        <div class="studio">
+          <div id="viewer" class="viewer">
+            <div class="rotate-buttons"><button id="left" aria-label="Xoay trái">↶</button><button id="right" aria-label="Xoay phải">↷</button></div>
+          </div>
+          <div class="detail" aria-live="polite">
+            <strong id="entity-name">Tí Điện</strong>
+            <p id="entity-detail">Tóc nhọn, áo xanh nước biển và đai dụng cụ.</p>
+          </div>
+        </div>
+        <div class="choice-row pose-controls" role="group" aria-label="Tư thế nhân viên">
+          <button type="button" data-carry-pose="empty" aria-pressed="true">Tay không</button>
+          <button type="button" data-carry-pose="passenger" aria-pressed="false">Cõng khách</button>
+          <button type="button" data-carry-pose="cargo" aria-pressed="false">Bê hàng</button>
+          <button type="button" id="motion-demo">▶ Thử động tác</button>
+        </div>
+        <div id="choices" class="choices"></div>
+        <div class="examples" aria-label="Ví dụ bong bóng đơn ở màn nhiều cổng">
+          <span class="caption">Màn nhiều cổng:</span>
+          <span class="bubble" role="img" aria-label="Khách yêu cầu xe máy, quốc lộ"><svg aria-hidden="true"><use href="#bike"/></svg><svg aria-hidden="true"><use href="#national-road"/></svg></span>
+          <span class="bubble vip" role="img" aria-label="Hàng VIP yêu cầu ô tô, đường quê"><svg aria-hidden="true"><use href="#car"/></svg><svg aria-hidden="true"><use href="#country"/></svg></span>
+          <span class="caption">Quốc lộ / Đường quê · nền vàng = VIP</span>
+        </div>
+      </section>
+      <p id="error" hidden>Không mở được khung 3D. Preview cần trình duyệt hỗ trợ WebGL 2.</p>
+    </div>
+  </main>
+  <script type="module" src="./entity-preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bếp Xanh Bão Táp · Bộ Nhân Vật Pixel Art Chi Tiết</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f171a;
+      --panel: #162328;
+      --border: #314d54;
+      --mint: #5ce6a0;
+      --amber: #f7c948;
+      --text: #eef7f4;
+      --muted: #93b2b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    main { width: min(1160px, 100% - 24px); margin: 0 auto; padding: 24px 0 56px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 20px; }
+    .eyebrow { color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; font-family: ui-monospace, monospace; }
+    h1 { margin: 4px 0 6px; font-size: clamp(1.5rem, 3.2vw, 2.2rem); }
+    .sub { color: var(--muted); margin: 0; font-size: 0.92rem; max-width: 66ch; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: 2px solid var(--border); background: var(--panel); color: var(--text);
+      border-radius: 7px; padding: 8px 13px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .btn.active { background: #00b894; border-color: var(--mint); color: #052019; }
+    a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      position: relative;
+      height: 210px;
+      background:
+        linear-gradient(45deg, #1b2c32 25%, transparent 25%),
+        linear-gradient(-45deg, #1b2c32 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b2c32 75%),
+        linear-gradient(-45deg, transparent 75%, #1b2c32 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #162429;
+      border-bottom: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+    canvas.sprite-view {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .badge {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(15, 23, 26, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px; font-family: ui-monospace, monospace; color: var(--amber);
+    }
+    .info { padding: 14px; display: grid; gap: 6px; }
+    .info h2 { margin: 0; font-size: 1.08rem; display: flex; justify-content: space-between; align-items: center; }
+    .info h2 span { font-size: 0.78rem; color: var(--mint); font-weight: 700; }
+    .info p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .section-title {
+      margin: 28px 0 12px;
+      font-size: 1.05rem;
+      color: var(--mint);
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">HD 16-Bit Pixel Art · 26×32 đến 44×28 px · 34 Shades</div>
+      <h1>Bộ Nhân Vật & Phương Tiện Chi Tiết</h1>
+      <p class="sub">Tăng gấp 4–5 lần mật độ pixel với đổ bóng đa tầng, mắt có đốm sáng, viền tối rõ nét và hoạt ảnh 2–3 frame (Đứng / Đi / Bưng đồ / Vẫy đuôi).</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" data-anim="walk">Hoạt ảnh: Chạy / Sống động</button>
+      <button class="btn" data-anim="idle">Đứng nghỉ</button>
+      <button class="btn" data-anim="carry">Tư thế Bưng / Đặc biệt</button>
+      <button class="btn" id="btn-flip">Hướng: Phải</button>
+      <a class="btn" href="bep-xanh-preview.html">Vào chơi thử →</a>
+    </div>
+  </header>
+
+  <div class="section-title">01 / 4 Đầu Bếp Bếp Xanh (26×32 px)</div>
+  <section class="grid" id="chefs-grid"></section>
+
+  <div class="section-title">02 / Linh Vật Cậu Vàng & Đội Xe Xanh SM (28×24 → 44×28 px)</div>
+  <section class="grid" id="npc-grid"></section>
+</main>
+
+<script>
+const PAL = {
+  '.': null,
+  'k': '#140f1a',
+  'K': '#2b2436',
+  'w': '#ffffff',
+  'W': '#dfe6ee',
+  's': '#b2bec8',
+  'g': '#748292',
+  'd': '#39424e',
+  'D': '#20262e',
+  'H': '#434e5e',
+  '1': '#ffe3cc',
+  '2': '#ffc59e',
+  '3': '#e09870',
+  '4': '#ff8a8a',
+  'c': '#5ff5f0',
+  'C': '#00d2d3',
+  't': '#009d9e',
+  'T': '#006d70',
+  'l': '#7cf7c4',
+  'e': '#00b894',
+  'f': '#0a7c5a',
+  'p': '#ff9494',
+  'r': '#ee5253',
+  'm': '#a82834',
+  'y': '#fff099',
+  'Y': '#feca57',
+  'o': '#f39c12',
+  'O': '#c06218',
+  'n': '#8c5230',
+  'N': '#572f19',
+  'b': '#cc8e35',
+  'z': '#3d2817',
+  'u': '#74b9ff',
+  'U': '#2e86de',
+  'v': '#a29bfe',
+  'V': '#6c5ce7',
+  'P': '#48349c',
+};
+
+function bake(rows) {
+  const h = rows.length, w = rows[0].length;
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const octx = off.getContext('2d');
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const col = PAL[rows[y][x]];
+      if (col) { octx.fillStyle = col; octx.fillRect(x, y, 1, 1); }
+    }
+  }
+  return off;
+}
+
+// =======================================================
+// HD PIXEL ART CHARACTERS (26x32, 28x24, 36x28, 44x28)
+// =======================================================
+const HD = {
+  // 1. Tí Điện (26x32)
+  ti_idle: bake([
+    '..........kk..kk..........',
+    '........kkHHkkDHkk........',
+    '.......kDHHDDDDDDHk.kk....',
+    '......kDHDDDDDDDDDDkHk....',
+    '.....kDDDDDDDDDDDDDDHk....',
+    '....kDDDDkDDDDDDkDDDDk....',
+    '....kDDDk12222221kDDDk....',
+    '....kDDk2222222222kDDk....',
+    '.....kk22Dk2222kD22kk.....',
+    '.....k22wkk2222wkk22k.....',
+    '.....k22kkk2222kkk22k.....',
+    '.....k24422233222442k.....',
+    '......k322222222223k......',
+    '.......kk322kk223kk.......',
+    '.....kkkkTccccccTkkkk.....',
+    '....kCCtcwwwwwwwwctCCk....',
+    '...kCCtccwWWWWWWwcctCCk...',
+    '...kCtk2kwwwwwwwwk2ktCk...',
+    '...k22k.kwwsssswwk.k22k...',
+    '....kk..kwwwwwwwwk..kk....',
+    '........kwWssssWwk........',
+    '........kwwwwwwwwk........',
+    '........kwwwwwwwwk........',
+    '........kddddddddk........',
+    '........kddgkkggdk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '.......kUUUk..kUUUk.......',
+    '.......kwwwk..kwwwk.......',
+    '.......kkkkk..kkkkk.......',
+    '..........................',
+  ]),
+  ti_walk: bake([
+    '..........kk..kk..........',
+    '........kkHHkkDHkk........',
+    '.......kDHHDDDDDDHk.kk....',
+    '......kDHDDDDDDDDDDkHk....',
+    '.....kDDDDDDDDDDDDDDHk....',
+    '....kDDDDkDDDDDDkDDDDk....',
+    '....kDDDk12222221kDDDk....',
+    '....kDDk2222222222kDDk....',
+    '.....kk22Dk2222kD22kk.....',
+    '.....k22wkk2222wkk22k.....',
+    '.....k22kkk2222kkk22k.....',
+    '.....k24422233222442k.....',
+    '......k322222222223k......',
+    '.......kk322kk223kk.......',
+    '.....kkkkTccccccTkkkk.....',
+    '...kkCCtcwwwwwwwwctCCkk...',
+    '..k2CCtccwWWWWWWwcctCC2k..',
+    '...kk.k.kwwwwwwwwk.k.kk...',
+    '........kwwsssswwk........',
+    '........kwwwwwwwwk........',
+    '........kwWssssWwk........',
+    '........kwwwwwwwwk........',
+    '........kddddddddk........',
+    '.......kddgkkkggddk.......',
+    '......kddk......kddk......',
+    '......kddk......kddk......',
+    '.....kUUUk......kUUUk.....',
+    '.....kwwwk......kwwwk.....',
+    '.....kkkkk......kkkkk.....',
+    '..........................',
+    '..........................',
+    '..........................',
+  ]),
+  ti_carry: bake([
+    '...kk.................kk..',
+    '..k22k....kk..kk.....k22k.',
+    '..kCCk..kkHHkkDHkk...kCCk.',
+    '...kCk.kDHHDDDDDDHk.kkCk..',
+    '...kCtkDHDDDDDDDDDDkHtCk..',
+    '....kCDDDDDDDDDDDDDDTCk...',
+    '....kDDDDkDDDDDDkDDDDk....',
+    '....kDDDk12222221kDDDk....',
+    '....kDDk2222222222kDDk....',
+    '.....kk22Dk2222kD22kk.....',
+    '.....k22wkk2222wkk22k.....',
+    '.....k22kkk2222kkk22k.....',
+    '.....k24422233222442k.....',
+    '......k322222222223k......',
+    '.......kk322kk223kk.......',
+    '.....kkkkTccccccTkkkk.....',
+    '....kCCtcwwwwwwwwctCCk....',
+    '....kttccwWWWWWWwccTTk....',
+    '.....kk.kwwwwwwwwk.kk.....',
+    '........kwwsssswwk........',
+    '........kwwwwwwwwk........',
+    '........kwWssssWwk........',
+    '........kddddddddk........',
+    '........kddgkkggdk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '.......kUUUk..kUUUk.......',
+    '.......kwwwk..kwwwk.......',
+    '.......kkkkk..kkkkk.......',
+    '..........................',
+    '..........................',
+  ]),
+
+  // 2. Na Nước (26x32)
+  na_idle: bake([
+    '........kkkkkkkkkk........',
+    '......kkooonnnnnnnkk......',
+    '.....koonnnnnnnnnnnnkk....',
+    '....konnnYYnnnnnnnnnnnk...',
+    '...knnnkYYYYnnnnnnnnnnk...',
+    '..knnnk.kYYnnnnk12222k....',
+    '..knnk..knnnnk12222222k...',
+    '..knk...knnnk2222222222k..',
+    '...k....knnk22Dk2222kD2k..',
+    '........knk22wkk2222wkk2k.',
+    '........knk22kkk2222kkk2k.',
+    '.........kk244222332224k..',
+    '..........k32222222223k...',
+    '...........kk322kk223k....',
+    '......kkkkTccccccccTkkkk..',
+    '.....kCCtcppppppppppctCCk.',
+    '....kCCtccrrrrrrrrrrcctCCk',
+    '....kCtk2krmmmmmmmmrk2ktCk',
+    '....k22k.krrrrrrrrrrk.k22k',
+    '.....kk..krrwwwwwrrrk..kk.',
+    '.........krrWsssWrrrk.....',
+    '.........krrrrrrrrrrk.....',
+    '.........kmmmmmmmmmmk.....',
+    '.........kddddddddddk.....',
+    '.........kddgkkkggddk.....',
+    '.........kddk...kddk......',
+    '.........kddk...kddk......',
+    '.........kddk...kddk......',
+    '........krrrk...krrrk.....',
+    '........kwwwk...kwwwk.....',
+    '........kkkkk...kkkkk.....',
+    '..........................',
+  ]),
+  na_walk: bake([
+    '........kkkkkkkkkk........',
+    '......kkooonnnnnnnkk......',
+    '.....koonnnnnnnnnnnnkk....',
+    '....konnnYYnnnnnnnnnnnk...',
+    '...knnnkYYYYnnnnnnnnnnk...',
+    '..knnnk.kYYnnnnk12222k....',
+    '..knnk..knnnnk12222222k...',
+    '..knk...knnnk2222222222k..',
+    '...k....knnk22Dk2222kD2k..',
+    '........knk22wkk2222wkk2k.',
+    '........knk22kkk2222kkk2k.',
+    '.........kk244222332224k..',
+    '..........k32222222223k...',
+    '...........kk322kk223k....',
+    '......kkkkTccccccccTkkkk..',
+    '....kkCCtcppppppppppctCCkk',
+    '...k2CCtccrrrrrrrrrrcctCC2',
+    '....kk.k.krmmmmmmmmrk.k.kk',
+    '.........krrrrrrrrrrk.....',
+    '.........krrwwwwwrrrk.....',
+    '.........krrWsssWrrrk.....',
+    '.........krrrrrrrrrrk.....',
+    '.........kmmmmmmmmmmk.....',
+    '........kddddddddddddk....',
+    '.......kdddk......kdddk...',
+    '.......kddk........kddk...',
+    '......krrrk........krrrk..',
+    '......kwwwk........kwwwk..',
+    '......kkkkk........kkkkk..',
+    '..........................',
+    '..........................',
+    '..........................',
+  ]),
+  na_carry: bake([
+    '...kk................kk...',
+    '..k22k..kkkkkkkkkk..k22k..',
+    '..kCCkkkooonnnnnnnkkCCk...',
+    '...kCkonnnnnnnnnnnnkCk....',
+    '...kCtknnYYnnnnnnnnntCk...',
+    '....kCCkYYYYnnnnnnnnCCk...',
+    '....knnk.kYYnnnk12222k....',
+    '....knk..knnnnk1222222k...',
+    '.....k...knnnk222222222k..',
+    '.........knnk22Dk2222kDk..',
+    '.........knk22wkk2222wkk..',
+    '.........knk22kkk2222kkk..',
+    '..........kk24422233224k..',
+    '...........k3222222223k...',
+    '............kk322kk23k....',
+    '......kkkkTccccccccTkkkk..',
+    '.....kCCtcppppppppppctCCk.',
+    '.....kttccrrrrrrrrrrccTTk.',
+    '......kk.krmmmmmmmmrk.kk..',
+    '.........krrrrrrrrrrk.....',
+    '.........krrwwwwwrrrk.....',
+    '.........krrWsssWrrrk.....',
+    '.........krrrrrrrrrrk.....',
+    '.........kddddddddddk.....',
+    '.........kddgkkkggddk.....',
+    '.........kddk...kddk......',
+    '.........kddk...kddk......',
+    '........krrrk...krrrk.....',
+    '........kwwwk...kwwwk.....',
+    '........kkkkk...kkkkk.....',
+    '..........................',
+    '..........................',
+  ]),
+
+  // 3. Hùng Búa (26x32 - lực điền, khăn đầu vàng, tạp dề cam + găng tay xanh)
+  hung_idle: bake([
+    '.......kkkkkkkkkkkk.......',
+    '.....kkyyyyyyyyyyyykk.....',
+    '....kyYYYYYYYYYYYYYYyk....',
+    '....kYYYYYoooooooYYYYk.kk.',
+    '...kYooooKKKKKKKKKoooYkoYk',
+    '...kDDDDk112222211kDDDkYYk',
+    '...kDDDk12222222221kDDkk..',
+    '....kkk22KK22222KK22kk....',
+    '....k222wkk22222wkk22k....',
+    '....k222kkk22222kkk22k....',
+    '....k2442223333322244k....',
+    '.....k32222KKKKK2223k.....',
+    '......kk3222222223kk......',
+    '..kkkkkkTccccccccccTkkkkkk',
+    '.kCCCtccoyyyyyyyyyyoctCCCk',
+    'kCCttccooYYYYYYYYYYoocctCC',
+    'kCtklekoooOOOOOOOOoookelkt',
+    'kekkeeekooooooooooookeeekk',
+    'kffffffkooooWWWWooookffffk',
+    '.kkkkkkkooooooooooookkkkk.',
+    '.......kOOOOOOOOOOOOk.....',
+    '.......kddddddddddddk.....',
+    '.......kddddgkkggdddk.....',
+    '.......kddddk..kddddk.....',
+    '.......kddddk..kddddk.....',
+    '.......kddddk..kddddk.....',
+    '......kOOOOOk..kOOOOOk....',
+    '......ksssssk..ksssssk....',
+    '......kkkkkkk..kkkkkkk....',
+    '..........................',
+    '..........................',
+    '..........................',
+  ]),
+  hung_walk: bake([
+    '.......kkkkkkkkkkkk.......',
+    '.....kkyyyyyyyyyyyykk.....',
+    '....kyYYYYYYYYYYYYYYyk....',
+    '....kYYYYYoooooooYYYYk.kk.',
+    '...kYooooKKKKKKKKKoooYkoYk',
+    '...kDDDDk112222211kDDDkYYk',
+    '...kDDDk12222222221kDDkk..',
+    '....kkk22KK22222KK22kk....',
+    '....k222wkk22222wkk22k....',
+    '....k222kkk22222kkk22k....',
+    '....k2442223333322244k....',
+    '.....k32222KKKKK2223k.....',
+    '......kk3222222223kk......',
+    '..kkkkkkTccccccccccTkkkkkk',
+    '.kCCCtccoyyyyyyyyyyoctCCCk',
+    'kCCttccooYYYYYYYYYYoocctCC',
+    '.kkleekoooOOOOOOOOoookeekk',
+    '..kffekooooooooooookeffk..',
+    '...kkkkooooWWWWooookkkk...',
+    '.......kooooooooooook.....',
+    '.......kOOOOOOOOOOOOk.....',
+    '.......kddddddddddddk.....',
+    '......kddddkkkkkkddddk....',
+    '.....kddddk......kddddk...',
+    '.....kddddk......kddddk...',
+    '....kOOOOOk......kOOOOOk..',
+    '....ksssssk......ksssssk..',
+    '....kkkkkkk......kkkkkkk..',
+    '..........................',
+    '..........................',
+    '..........................',
+    '..........................',
+  ]),
+
+  // 4. Chị Thảo (26x32 - kính tròn, búi tóc gọn, tạp dề tím & kẹp đơn)
+  thao_idle: bake([
+    '.........kkkkkkkk.........',
+    '........kHHHHHHHHk........',
+    '........kDDDDDDDDk........',
+    '......kkDDDDDDDDDDkk......',
+    '.....kHHDDDDDDDDDDHHk.....',
+    '....kDDDDk12222221kDDk....',
+    '....kDDDk122222221kDDk....',
+    '....kDDk2uuuu22uuuu2kDk...',
+    '....kDDkuwwkukuwwkukuDk...',
+    '.....kk2ukkk22ukkk2ukk....',
+    '.....k22uuuu22uuuu222k....',
+    '.....k24422233222442k.....',
+    '......k32222kk22223k......',
+    '.......kk32222223kk.......',
+    '.....kkkkTccccccTkkkk.....',
+    '....kCCtcvvvvvvvvctCCk....',
+    '...kCCtccVVVVVVVVcctCCk...',
+    '...kCtk2kVVwwwwVVk2ktCk...',
+    '...k22k.kVVwPPwVVk.k22k...',
+    '....kk..kVVwwwwVVk..kk....',
+    '........kVVPPPPVVk........',
+    '........kVVVVVVVVk........',
+    '........kPPPPPPPPk........',
+    '........kddddddddk........',
+    '........kddgkkggdk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '........kddk..kddk........',
+    '.......kVVVk..kVVVk.......',
+    '.......kwwwk..kwwwk.......',
+    '.......kkkkk..kkkkk.......',
+    '..........................',
+  ]),
+  thao_walk: bake([
+    '.........kkkkkkkk.........',
+    '........kHHHHHHHHk........',
+    '........kDDDDDDDDk........',
+    '......kkDDDDDDDDDDkk......',
+    '.....kHHDDDDDDDDDDHHk.....',
+    '....kDDDDk12222221kDDk....',
+    '....kDDDk122222221kDDk....',
+    '....kDDk2uuuu22uuuu2kDk...',
+    '....kDDkuwwkukuwwkukuDk...',
+    '.....kk2ukkk22ukkk2ukk....',
+    '.....k22uuuu22uuuu222k....',
+    '.....k24422233222442k.....',
+    '......k32222kk22223k......',
+    '.......kk32222223kk.......',
+    '.....kkkkTccccccTkkkk.....',
+    '...kkCCtcvvvvvvvvctCCkk...',
+    '..k2CCtccVVVVVVVVcctCC2k..',
+    '...kk.k.kVVwwwwVVk.k.kk...',
+    '........kVVwPPwVVk........',
+    '........kVVwwwwVVk........',
+    '........kVVPPPPVVk........',
+    '........kVVVVVVVVk........',
+    '........kPPPPPPPPk........',
+    '.......kddgkkkggddk.......',
+    '......kddk......kddk......',
+    '......kddk......kddk......',
+    '.....kVVVk......kVVVk.....',
+    '.....kwwwk......kwwwk.....',
+    '.....kkkkk......kkkkk.....',
+    '..........................',
+    '..........................',
+    '..........................',
+  ]),
+
+  // 5. Cậu Vàng (28x24) - Idle / Wag / Eat / Burnt Gag
+  dog_0: bake([
+    '......kkk......kkk..........',
+    '.....kOOYk....kYbbk.........',
+    '....kOYYyYk..kYyyYOk........',
+    '....kOYYYYYYYYYYYYOk........',
+    '....kYYYYyyyyyyYYYYk........',
+    '...kYYyYYkkYYkkYYyYYk.......',
+    '...kYYyYYkwkYkwkYyYYk.......',
+    '...kYYYYYYYYkkkYYYYYk.......',
+    '....kYYyyyyykkkYYYYk........',
+    '....kYYYYyyyk4kYYOk.........',
+    '.....kOYYyyyyyYYOk..........',
+    '......krrrrrrrrrk...........',
+    '....kkkrrrYyyYrrk...........',
+    '..kkyYkkkkYYYYYYk...........',
+    '.kyYYk.kYYYYyyyyYk..........',
+    'kyYYk..kYYYYyyyyYk..kkkkkk..',
+    'kYYk...kYYYYyyyyYk.kppppppk.',
+    '.kk....kOYYYYYYYOk.kprrrrmk.',
+    '.......kYYkkYYkkYk.kmrrrrrk.',
+    '.......kyyk.kyykYk..kkkkkk..',
+    '.......k11k.k11k1k..........',
+    '.......kkkk.kkkkkk..........',
+    '............................',
+    '............................',
+  ]),
+  dog_1: bake([
+    '......kkk......kkk..........',
+    '.....kOOYk....kYbbk.........',
+    '....kOYYyYk..kYyyYOk........',
+    '....kOYYYYYYYYYYYYOk........',
+    '....kYYYYyyyyyyYYYYk........',
+    '...kYYyYYkkYYkkYYyYYk.......',
+    '...kYYyYYkwkYkwkYyYYk.......',
+    '...kYYYYYYYYkkkYYYYYk.......',
+    '....kYYyyyyykkkYYYYk........',
+    '....kYYYYyyyk4kYYOk.........',
+    '.....kOYYyyyyyYYOk..........',
+    '......krrrrrrrrrk...........',
+    '...kkkkrrrYyyYrrk...........',
+    '.kkyYYkkkkYYYYYYk...........',
+    'kyYYk..kYYYYyyyyYk..........',
+    'kYYk...kYYYYyyyyYk..kkkkkk..',
+    '.kk....kYYYYyyyyYk.kppppppk.',
+    '.......kOYYYYYYYOk.kprrrrmk.',
+    '.......kYYkkYYkkYk.kmrrrrrk.',
+    '.......kyyk.kyykYk..kkkkkk..',
+    '.......k11k.k11k1k..........',
+    '.......kkkk.kkkkkk..........',
+    '............................',
+    '............................',
+  ]),
+  dog_eat: bake([
+    '................kk..kk......',
+    '...............krrkkrrk.....',
+    '......kkk......krrrrrrk.....',
+    '.....kOOYk....kkkrrrrk......',
+    '....kOYYyYk..kYyyYkk........',
+    '....kOYYYYYYYYYYYYOk........',
+    '....kYYYYyyyyyyYYYYk........',
+    '...kYYyYYkkYYkkYYyYYk.......',
+    '...kYYyYkkYkYkkYYyYYk.......',
+    '...kYYYYYYYYkkkYYYYYk.......',
+    '....kYYyyyyykkkYYYYk........',
+    '.....kYYYYyyk4kYYOk.........',
+    '......krrrrrrrrrrk..........',
+    '...kkkkrrrYyyYrrk...........',
+    '.kkyYYkkkkYYYYYYk...........',
+    'kyYYk..kYYYYyyyyYk..kkkkkk..',
+    'kYYk...kYYYYyyyyYk.kYoeyolk.',
+    '.kk....kOYYYYYYYOk.kprrrrmk.',
+    '.......kYYkkYYkkYk.kmrrrrrk.',
+    '.......kyyk.kyykYk..kkkkkk..',
+    '.......k11k.k11k1k..........',
+    '.......kkkk.kkkkkk..........',
+    '............................',
+    '............................',
+  ]),
+  dog_burnt: bake([
+    '...................kk..kk...',
+    '..................ksskkssk..',
+    '......kkk......kkk..........',
+    '.....kOOYk....kYbbk.........',
+    '....kOYYyYk..kYyyYOk........',
+    '....kOYYYYYYYYYYYYOk........',
+    '....kYYYYyyyyyyYYYYk........',
+    '...kYYkYYkYYYYkYYkYYk.......',
+    '...kYYkYkYYkkYYkYkYYk.......',
+    '...kYYYYYYYYkkkYYYYYk.......',
+    '....kYYyyyyykkkYYYYk........',
+    '....kYYYYyyyk4kYYOk.........',
+    '.....kOYYyyyk4kYOk..........',
+    '......krrrrrrrrrk...........',
+    '....kkkrrrYyyYrrk...........',
+    '..kkyYkkkkYYYYYYk...kkkkkk..',
+    '.kyYYk.kYYYYyyyyYk.kDzzDzzk.',
+    'kyYYk..kOYYYYYYYOk.kprrrrmk.',
+    '.kk....kYYkkYYkkYk.kmrrrrrk.',
+    '.......kyyk.kyykYk..kkkkkk..',
+    '.......k11k.k11k1k..........',
+    '.......kkkk.kkkkkk..........',
+    '............................',
+    '............................',
+  ]),
+
+  // 6. Tài xế Xanh SM Bike (36x28)
+  scooter_0: bake([
+    '................kkkkkkkkk...........',
+    '..............kkcccccccccCk.........',
+    '.............kcccCCCCCCCCCtk........',
+    '............kccCCwwwwwwwCCtk........',
+    '............kcCCwukkkkkwuCtk........',
+    '............kCC1222222221Ctk........',
+    '............kCC22kk222kk2Ctk........',
+    '.............kk2222222222kk.........',
+    '..............k3222222223k..........',
+    '..kkkkkkkkkkkkkTccccccccTkk.........',
+    '.klllllllllllkkCccccccccCCtk........',
+    '.kleeeeeeeeeekktCCCCCCCCCCtkk.......',
+    '.kleeellleeeekktttCCCCCCtttCtk......',
+    '.keelffeffleekdddddddddddkCCtk......',
+    '.kfffffffffffkdddkCCtCCCdkCCykk.....',
+    '.kkkkkkkkkkkkkdddkCCtCCCdkCCyyk.....',
+    '.....kTTTTTTTTTTTCCCCCCCCCCCtk......',
+    '.....ktttttttttttCCCCCCCCCCttk......',
+    '......kkkkkkkkkkkktttCCCCCCtk.......',
+    '.......kdddddk....kkkkkkkkkk........',
+    '......kddsssddk......kdddddK........',
+    '.....kddswkwsddk....kddsssddk.......',
+    '.....kddswkwsddk...kddswkwsddk......',
+    '......kddsssddk....kddswkwsddk......',
+    '.......kdddddk......kddsssddk.......',
+    '........kkkkk........kdddddk........',
+    '......................kkkkk.........',
+    '....................................',
+  ]),
+
+  // 7. Ô tô điện VF 5 Taxi (44x28)
+  vf5_0: bake([
+    '...........kkkkkkkkkkkkkkkkkk...............',
+    '........kkkcccccccccccccccccckkk............',
+    '......kkcccCCCCCCCCCCCCCCCCCCccckk..........',
+    '.....kccCCuuuuuuuuukkuuuuuuuuuuCCck.........',
+    '....kcCCuuwwuuuuuuukku122221uuuuCCtk........',
+    '...kcCCuuwwuuuuuuuukku2kk22k2uuuuCCtk.......',
+    '..kcCCuuuuuuuuuuuuukku2222222uuuuuCCtk......',
+    '.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....',
+    'kllccccccccccccccccccccccccccccccccccCtk....',
+    'kCCeeeeeeekkkkkkkkkkCCCCCCCCCCCCCCCCCCTtk...',
+    'kCeeellleekCCCCCCCCCCCCCCCCCCCCCCCCCCCywwk..',
+    'kCeffffffekCCCCCCCCCCCCCCCCCCCCCCCCCCCywwk..',
+    'kCeeeeeeeeCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCtk.',
+    'krrrrrrrrrTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTtk.',
+    'kTTTTTTTTTkkkddddkkkTTTTTTTTTTkkkddddkkkTTk.',
+    '.kkkkkkkkkddssssssddkkkkkkkkkkddssssssddkk..',
+    '.........kddswkkwsddk........kddswkkwsddk...',
+    '.........kddswkkwsddk........kddswkkwsddk...',
+    '..........kddssssddk..........kddssssddk....',
+    '...........kddddddk............kddddddk.....',
+    '............kkkkkk..............kkkkkk......',
+    '............................................',
+  ]),
+};
+
+const CARDS_CHEFS = [
+  { key: 'ti',   name: 'Tí Điện',  role: 'Bếp trưởng',   desc: 'Áo Xanh SM, tạp dề trắng túi hộp, tóc dựng sắc nét.', w: 26, h: 32, scale: 5 },
+  { key: 'na',   name: 'Na Nước',  role: 'Phụ bếp nhanh', desc: 'Tóc đuôi ngựa buộc dây vàng, tạp dề đỏ san hô.', w: 26, h: 32, scale: 5 },
+  { key: 'hung', name: 'Hùng Búa', role: 'Đứng chảo nặng', desc: 'Khăn buộc trán vàng, tạp dề cam + găng chống nóng.', w: 26, h: 32, scale: 5 },
+  { key: 'thao', name: 'Chị Thảo', role: 'Quản lý ca',   desc: 'Kính tròn phản sáng, búi tóc gọn, tạp dề tím.', w: 26, h: 32, scale: 5 },
+];
+
+const CARDS_NPC = [
+  { key: 'dog',     name: 'Cậu Vàng',        role: 'Xử lý đồ thừa', desc: 'Lông vàng 3 sắc độ, cổ đeo chuông, 3 biểu cảm ăn & khét.', w: 28, h: 24, scale: 5 },
+  { key: 'scooter', name: 'Tài xế Xanh Bike', role: 'Đơn 1–2 món',   desc: 'Xe điện xanh ngọc, thùng giữ nhiệt, mũ bảo hiểm kính.', w: 36, h: 28, scale: 4 },
+  { key: 'vf5',     name: 'Xe điện VF 5',    role: 'Đơn tiệc Combo', desc: 'Ô tô xanh ngọc có tài xế bên trong & đèn pha vàng.', w: 44, h: 22, scale: 4 },
+];
+
+let animMode = 'walk';
+let flipX = false;
+
+function buildCard(item, container) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = `${item.w}×${item.h} px`;
+  const cv = document.createElement('canvas');
+  cv.className = 'sprite-view';
+  cv.width = item.w * item.scale;
+  cv.height = item.h * item.scale;
+  const cctx = cv.getContext('2d');
+  cctx.imageSmoothingEnabled = false;
+  stage.append(cv, badge);
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  info.innerHTML = `<h2>${item.name}<span>${item.role}</span></h2><p>${item.desc}</p>`;
+  card.append(stage, info);
+  container.append(card);
+  return { item, cv, cctx };
+}
+
+const views = [
+  ...CARDS_CHEFS.map(it => buildCard(it, document.getElementById('chefs-grid'))),
+  ...CARDS_NPC.map(it => buildCard(it, document.getElementById('npc-grid'))),
+];
+
+document.querySelectorAll('[data-anim]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    animMode = btn.dataset.anim;
+    document.querySelectorAll('[data-anim]').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+const flipBtn = document.getElementById('btn-flip');
+flipBtn.addEventListener('click', () => {
+  flipX = !flipX;
+  flipBtn.textContent = flipX ? 'Hướng: Trái' : 'Hướng: Phải';
+});
+
+function pickSprite(key, tick) {
+  if (key === 'dog') {
+    if (animMode === 'carry') return tick % 2 ? HD.dog_eat : HD.dog_burnt;
+    if (animMode === 'walk') return tick % 2 ? HD.dog_1 : HD.dog_0;
+    return HD.dog_0;
+  }
+  if (key === 'scooter') return HD.scooter_0;
+  if (key === 'vf5') return HD.vf5_0;
+  if (animMode === 'carry' && HD[`${key}_carry`]) return HD[`${key}_carry`];
+  if (animMode === 'walk' && HD[`${key}_walk`]) return tick % 2 ? HD[`${key}_walk`] : HD[`${key}_idle`];
+  return HD[`${key}_idle`];
+}
+
+function renderAll(now) {
+  const tick = Math.floor(now / 260);
+  for (const v of views) {
+    const { item, cv, cctx } = v;
+    cctx.clearRect(0, 0, cv.width, cv.height);
+    const spr = pickSprite(item.key, tick);
+    const bob = (animMode === 'walk' && tick % 2 && item.key !== 'dog') ? -item.scale : 0;
+    // Shadow
+    cctx.fillStyle = 'rgba(0,0,0,0.34)';
+    cctx.fillRect(item.scale * 3, cv.height - item.scale * 3, cv.width - item.scale * 6, item.scale * 2);
+
+    cctx.save();
+    if (flipX) {
+      cctx.translate(cv.width, 0);
+      cctx.scale(-1, 1);
+    }
+    cctx.drawImage(spr, 0, bob, item.w * item.scale, item.h * item.scale);
+    cctx.restore();
+  }
+  requestAnimationFrame(renderAll);
+}
+requestAnimationFrame(renderAll);
+</script>
+</body>
+</html>

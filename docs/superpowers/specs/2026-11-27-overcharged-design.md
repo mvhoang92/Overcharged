@@ -95,7 +95,7 @@ RAW → WASHING → CLEAN → CHARGING → CHARGED → LOADED → EXPORTED
                             OVERCHARGED (phạt điểm/s, khói → lửa)
 ```
 
-- **RAW:** bẩn 100%, pin 0%
+- **Nhập xe (Map 1):** mỗi lần gọi thành công rút ngẫu nhiên: 40% chỉ bẩn, 40% chỉ yếu pin, 20% cả hai. Xe bẩn có 60–100% bùn, xe yếu pin còn 0–20%; chỉ qua trạm cần thiết. Bùn hiển thị trên bề mặt xe, biểu tượng pin đỏ hiển thị độc lập khi pin ≤20%.
 - **WASHING:** đặt vào bồn, player tap liên hồi để cọ; dirt 100→0 trong ~10 tap (mỗi tap -10%)
 - **CLEAN:** dirt 0
 - **CHARGING:** auto 0→100% trong 8s
@@ -114,18 +114,22 @@ RAW → WASHING → CLEAN → CHARGING → CHARGED → LOADED → EXPORTED
 | Băng chuyền | 4 slot, khách/hàng spawn liên tục, trôi về cuối; tràn = hất đơn, -điểm |
 | Export | Đặt xe đã LOADED khớp yêu cầu → điểm + combo; sai → từ chối, xe vẫn đó |
 
+**Tài xế NPC:** xe di chuyển qua các trạm khi chưa có tài xế. Khi chuyến đủ điều kiện và đến đúng cổng, tài xế tự lên xe, bật đèn và lái đi. Xe máy chở khách ở yên sau hoặc hàng trên giá; ô tô chở khách ở ghế sau hoặc hàng trong cốp. Tài xế có đồng phục riêng và không hiện bong bóng đơn. Đây là phản hồi hình ảnh, không thêm thao tác hay tài nguyên cần quản lý. Sai cổng thì xe đứng lại và giữ khách/hàng cùng biểu tượng luồng.
+
+**Nhãn trên xe chở đơn:** icon người hoặc kiện hàng đi cùng xe lúc xuất bến, kèm số chỗ hoặc ô hàng đã dùng trên sức chứa của xe. Nhãn này nằm trên phương tiện; bong bóng đơn ở băng chuyền vẫn chỉ hiện phương tiện và luồng.
+
 **Phí quá giờ (blocking fee) — GĐ 2:** chỉ áp dụng ở Wash và Charger. Wash: xe nằm >10s không cọ → -2 điểm/s. Charger: quá 3s sau 100% → -5 điểm/s (overcharge).
 
 ### 5.4 Khách/hàng & Combo
 
 - **Băng chuyền 4 slot:** khách/hàng spawn liên tục, trôi từ đầu đến cuối; tràn cuối = hất đơn, -điểm, combo reset
 - **Mỗi thực thể — 4 thuộc tính, 3 kênh hiển thị:**
-  - **Loại** (Khách / Hàng) → **icon** trên đầu
-  - **Hạng** (Thường / VIP) → **màu viền** (VIP = viền vàng)
+  - **Loại** (Khách / Hàng) → **dáng model 3D**
+  - **Hạng** (Thường / VIP) → **màu nền bong bóng** (VIP = nền vàng)
   - **Yêu cầu xe** (Ô tô / Xe máy) → **bong bóng thoại**
-  - **Luồng** (Cao tốc / Đường quê / Đường biển) → **bong bóng thoại** (GĐ 2, cần nhiều làn xuất)
-- **Matching:** yêu cầu Ô tô → VF 5 Taxi; yêu cầu Xe máy → Bike. Luồng → xuất đúng làn (GĐ 2)
-- **VIP:** điểm x2, patience ngắn hơn, viền vàng
+  - **Luồng** (Quốc lộ / Đường quê / Đường biển) → **bong bóng thoại** (GĐ 2, cần nhiều làn xuất)
+- **Matching:** yêu cầu Ô tô → VF 5 Taxi; yêu cầu Xe máy → Bike. Quốc lộ và Đường quê đều có thể nhận ô tô hoặc xe máy; chuyến phải xuất đúng làn được yêu cầu (GĐ 2).
+- **VIP:** điểm x2, patience ngắn hơn, nền bong bóng vàng
 - **Combo:** xuất chuyến liên tiếp không hất đơn → 1x → 1.5x → 2x → 3x → 5x (5 sao)
 - Hất đơn → combo reset, mất điểm (Campaign) / -1 mạng (Endless)
 
@@ -142,13 +146,13 @@ RAW → WASHING → CLEAN → CHARGING → CHARGED → LOADED → EXPORTED
 - **Góc dưới phải — cụm 3 nút hình vòng cung:**
   - **CẦM/ĐẶT (to nhất):** nhấc/đặt xe, đưa xe vào/ra trụ sạc V-Green, nhặt khách/hàng, gắn khách/hàng lên xe, đẩy xe hoàn chỉnh vào cổng xuất bến.
   - **CỌ/THAO TÁC (cỡ vừa, tách riêng):** đứng tay không cạnh bồn rửa, tap liên hồi để đánh bay vết bùn (mỗi tap -10% bẩn, ~10 tap sạch); tiến trình rửa giữ nguyên khi chạy đi giữa chừng. Đang cầm khách/hàng → **ném theo hướng đang quay mặt** (projectile bay thẳng có vòng cung, tự gắn vào xe hợp lệ đầu tiên trên đường bay; bay hết tầm 6m không trúng thì trả về băng chuyền) — kiểu Overcooked.
-  - **DASH (cỡ nhỏ):** lướt nhanh một đoạn ngắn, hồi chiêu 1.5s, để băng qua làn xe chạy; huých đồng đội (co-op, GĐ 3).
-- Keyboard fallback (desktop dev): WASD/arrows + Space (Cầm/Đặt) + E (Cọ/Thao tác) + Shift (Dash)
+  - **LƯỚT (cỡ nhỏ):** lướt nhanh một đoạn ngắn, hồi chiêu 1.5s, để băng qua làn xe chạy; huých đồng đội (co-op, GĐ 3).
+- Keyboard fallback (desktop dev): WASD/arrows + Space (Cầm/Đặt) + E (Cọ/Thao tác) + Shift (Lướt)
 - Landscape bắt buộc; portrait → overlay "xoay ngang máy"
 
 ### 5.7 Modes & Content
 
-- **Campaign:** 3 màn (Trạm Quận 1, Trạm Sân Bay, Trạm Cao Tốc), mỗi màn **timer 120-180s**, 3 sao theo điểm
+- **Campaign:** 3 màn (Trạm Quận 1, Trạm Sân Bay, Trạm Quốc Lộ), mỗi màn **timer 120-180s**, 3 sao theo điểm
 - **Endless:** sống sót, 3 đơn hết hạn = game over, leaderboard
 - **Co-op:** 2-4 người, cùng modes, room link
 - **Xe:** Bike (xe máy), VF 5 Taxi (ô tô), VF 8 Luxury (GĐ 2, ô tô VIP)
@@ -175,7 +179,7 @@ RAW → WASHING → CLEAN → CHARGING → CHARGED → LOADED → EXPORTED
 │ └──────┘  └────────┘  └────────┘  │CHUYỀN │  │
 │        🏍️ ← lane giao thông → 🏍️  └───────┘  │
 │                                              │
-│   (Joystick)                      [A] [Dash] │
+│   (Joystick)                      [A] [Lướt] │
 └──────────────────────────────────────────────┘
 ```
 

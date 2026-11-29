@@ -1,0 +1,136 @@
+{
+  "scale": 4,
+  "tileSize": 56,
+  "sprites": {
+    "ti_idle": {
+      "name": "Tí Điện · đứng",
+      "w": 68,
+      "h": 88,
+      "anchor": [
+        0.5,
+        0.9318181818181818
+      ],
+      "file": "ti_idle.png"
+    },
+    "na_idle": {
+      "name": "Na Nước · đứng",
+      "w": 68,
+      "h": 88,
+      "anchor": [
+        0.5,
+        0.9318181818181818
+      ],
+      "file": "na_idle.png"
+    },
+    "bm_egg": {
+      "name": "B.Mì Ốp La",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "bm_egg.png"
+    },
+    "bm_cha": {
+      "name": "B.Mì Chả",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "bm_cha.png"
+    },
+    "bm_mix": {
+      "name": "B.Mì Thập Cẩm",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "bm_mix.png"
+    },
+    "pan_empty": {
+      "name": "Chảo · trống",
+      "w": 52,
+      "h": 52,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "pan_empty.png"
+    },
+    "pan_cooking": {
+      "name": "Chảo · đang rán",
+      "w": 52,
+      "h": 52,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "pan_cooking.png"
+    },
+    "pan_ready": {
+      "name": "Chảo · chín",
+      "w": 52,
+      "h": 52,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "pan_ready.png"
+    },
+    "pan_burnt": {
+      "name": "Chảo · cháy",
+      "w": 52,
+      "h": 52,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "pan_burnt.png"
+    },
+    "cf_black": {
+      "name": "CF Đen Đá",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "cf_black.png"
+    },
+    "cf_milk": {
+      "name": "CF Sữa Đá",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "cf_milk.png"
+    },
+    "egg_cook": {
+      "name": "Ốp la",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "egg_cook.png"
+    },
+    "cha_cut": {
+      "name": "Chả thái",
+      "w": 40,
+      "h": 40,
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "file": "cha_cut.png"
+    }
+  }
+}

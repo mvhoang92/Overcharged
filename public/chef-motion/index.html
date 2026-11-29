@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23483d"><title>Tí & Na · Phòng chuyển động</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3eddf;color:#203e33;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,720px);margin:auto;padding:clamp(14px,3vw,28px)}
+header{padding:12px 0 16px}.eyebrow{font-size:.75rem;letter-spacing:.15em;font-weight:800;color:#567365}
+h1{font-size:clamp(24px,6vw,40px);line-height:1.2;margin:.22em 0}
+figure{margin:0;background:#f8dab1;border-radius:16px;overflow:hidden;border:2px solid #3d5044}
+canvas{display:block;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-around;background:#284f42;color:#fff0cc;padding:.45em;font-weight:650}
+.buttons,nav{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+button,a{font:inherit;border-radius:10px;padding:9px 13px;min-height:42px}
+button{background:#fff9ed;color:#244533;border:1px solid #a5b29d;cursor:pointer}
+button[aria-pressed=true]{color:#fff1d2;background:#285942;border-color:#285942}
+nav a{color:#285942;padding-left:0}.sep{border-top:1px solid #bfbea9}
+#note{min-height:24px;margin:8px 0;color:#4a604e}
+</style>
+</head><body><main>
+<header><div class="eyebrow">BẾP XANH　/　CHIBI ARCADE A</div><h1>Phòng chuyển động</h1></header>
+<figure><canvas id="stage" width="1000" height="440" aria-label="Tí và Na diễn cùng động tác"></canvas><figcaption><span>Tí Điện</span><span>Na Nước</span></figcaption></figure>
+<div class="buttons" id="poses" aria-label="Chọn động tác"></div><p id="note" aria-live="polite"></p>
+<div class="buttons sep"><button id="pause">Tạm dừng</button><button id="flip">Quay mặt</button></div>
+<nav><a href="/docs/concepts/bep-xanh-preview.html?shift=1">Chơi thử trong bếp →</a><a href="./chef-motion.zip" download>Tải bộ animation ↓</a></nav>
+</main><script src="./player.js"></script>
+<script>
+const poses = {
+  idle:['Đứng chờ','Thở nhẹ, chớp mắt; chân giữ nguyên vị trí.'],
+  walk:['Đi bộ','Hai chân bước so le, tay đánh ngược nhịp.'],
+  hold:['Giữ hộp','Dừng chân, hai tay vẫn đỡ hộp trước tạp dề.'],
+  carry:['Bưng đi','Bước ngắn hơn, giữ hộp sát người.'],
+  chop:['Thái','Nhấc dao, hạ xuống thớt rồi thu tay.'],
+  throw:['Ném','Tay vươn theo hướng ném rồi trở về thế đứng.'],
+  dash:['Lướt','Nghiêng người lao về trước rồi lấy lại thăng bằng.'],
+};
+const stage=document.getElementById('stage'),ctx=stage.getContext('2d');
+const pause=document.getElementById('pause'),note=document.getElementById('note');
+let pose='walk',time=0,mirror=false,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function sync(){
+  for(const button of document.querySelectorAll('#poses button')) button.setAttribute('aria-pressed',button.value===pose);
+  pause.textContent=paused?'Chạy tiếp':'Tạm dừng';note.textContent=poses[pose][1];
+}
+for(const [key,[label]] of Object.entries(poses)){
+  const button=document.createElement('button');button.value=key;button.textContent=label;
+  button.onclick=()=>{pose=key;time=0;sync()};document.getElementById('poses').append(button);
+}
+pause.onclick=()=>{paused=!paused;sync()};document.getElementById('flip').onclick=()=>{mirror=!mirror};
+function parcel(c){
+  c.fillStyle='#73ad91';c.strokeStyle='#374b40';c.lineWidth=1.6;c.beginPath();
+  c.roundRect(-12,-8,24,13,3);c.fill();c.stroke();
+  c.fillStyle='#efca86';c.fillRect(-2,-8,4,13);c.fillStyle='#b4d3ac';c.fillRect(-10,-6,6,2);
+}
+function scene(){
+  ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle='#efd6af';ctx.fillRect(0,0,500,220);
+  ctx.fillStyle='#b6c7ae';ctx.fillRect(0,0,500,77);ctx.fillStyle='#87a294';ctx.fillRect(0,77,500,5);
+  ctx.beginPath();ctx.strokeStyle='#dfbc94';ctx.lineWidth=1;
+  for(let x=-100;x<600;x+=50){ctx.moveTo(x,82);ctx.lineTo(x-40,220)}
+  for(let y=103;y<220;y+=32){ctx.moveTo(0,y);ctx.lineTo(500,y)}ctx.stroke();
+  for(const [i,key] of ['ti','na'].entries()){
+    const duration=ChefMotion.duration(pose),once=['throw','dash','chop'].includes(pose);
+    const t=once?time%(duration+.65):time;
+    const play=once&&t>=duration?'idle':pose;
+    const direction=mirror?1:-1, origin=i?358:141;
+    const x=pose==='dash'?origin+direction*28*Math.sin(Math.min(1,t/(duration+.65))*Math.PI):origin;
+    ctx.fillStyle='#b99a7d';ctx.beginPath();ctx.ellipse(x,182,22,5,0,0,Math.PI*2);ctx.fill();
+    ChefMotion.draw(ctx,key,play,t,x,182,{scale:1.85,mirror,held:['carry','hold'].includes(pose)?parcel:null});
+    if(pose==='throw' && t<.46){
+      let progress=t/.46;ctx.save();ctx.translate(x+direction*(24+progress*63),138-Math.sin(progress*Math.PI)*42+progress*10);
+      ctx.rotate(direction*progress*.5);parcel(ctx);ctx.restore();
+    }
+    if(pose==='chop'){
+      const board=x+direction*44;ctx.fillStyle='#a66e48';ctx.fillRect(board-17,150,34,5);
+      ctx.fillStyle='#e5b273';ctx.fillRect(board-17,146,34,5);
+    }
+  }
+}
+sync();ChefMotion.ready.then(ok=>{
+  if(!ok){note.textContent='Chưa tải được ảnh chuyển động. Hãy tải lại trang.';return}
+  let prev;function loop(now){if(!paused&&!document.hidden)time+=Math.min(.05,(now-(prev??now))/1000);prev=now;scene();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+});
+</script></body></html>

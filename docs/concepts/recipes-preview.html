@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <link rel="icon" href="data:,">
+  <title>Preview Nguyên Liệu & Công Thức · Bếp Xanh Bão Táp</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1b24;
+      --panel: #162634;
+      --card: #1d3142;
+      --ink: #15121d;
+      --mint: #55efc4;
+      --teal: #00b894;
+      --amber: #feca57;
+      --orange: #ff9f43;
+      --coral: #ff6b6b;
+      --sky: #74b9ff;
+      --text: #f1f7f9;
+      --muted: #98b4c4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1b3244 0%, #0d161e 72%);
+      color: var(--text);
+      line-height: 1.42;
+    }
+    .wrap {
+      width: min(1040px, 100% - 20px);
+      margin: 0 auto;
+      padding: 16px 0 42px;
+      display: grid;
+      gap: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1b3648 0%, #142736 100%);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 0 var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--mint);
+    }
+    h1 { margin: 3px 0 5px; font-size: clamp(1.25rem, 3.2vw, 1.85rem); letter-spacing: -0.02em; }
+    .sub { margin: 0; font-size: 0.86rem; color: var(--muted); max-width: 680px; }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: var(--mint); color: var(--ink);
+      font-weight: 900; font-size: 0.84rem; text-decoration: none; cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .pill-btn.secondary { background: #264257; color: var(--text); }
+    .pill-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+
+    .section {
+      background: var(--panel);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 0 var(--ink);
+      display: grid;
+      gap: 12px;
+    }
+    .sec-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.05rem; color: var(--amber); }
+    .sec-note { font-size: 0.8rem; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tab {
+      border: 2.5px solid var(--ink); border-radius: 999px;
+      padding: 6px 12px; font-weight: 800; font-size: 0.8rem;
+      background: #213748; color: var(--text); cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .tab.active { background: var(--amber); color: var(--ink); }
+
+    /* Interactive Sandbox */
+    .mixer {
+      background: linear-gradient(180deg, #213a4e 0%, #172938 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+    .mixer-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .mixer-top { grid-template-columns: 1fr; }
+    }
+    .tray-slots {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px;
+      background: rgba(12, 21, 29, 0.55);
+      border: 2.5px dashed #3d5d75;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .tray-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #27445b; border: 2.5px solid var(--ink); border-radius: 12px;
+      padding: 4px 8px 4px 4px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .tray-chip span.x { color: var(--coral); margin-left: 2px; }
+    .mixer-result {
+      min-width: 220px;
+      background: #10202b; border: 3px solid var(--ink); border-radius: 14px;
+      padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .mixer-result.ok { background: linear-gradient(135deg, #134e3e 0%, #0e342c 100%); border-color: #15121d; }
+    .mixer-result.bad { background: #3f1d24; }
+    .mixer-palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 8px;
+    }
+    .pick-item {
+      background: var(--card); border: 2.5px solid var(--ink); border-radius: 13px;
+      padding: 6px 4px; display: grid; justify-items: center; gap: 3px;
+      color: var(--text); font-weight: 800; font-size: 0.74rem; cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .pick-item:hover { background: #264157; }
+    .pick-item:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .pick-item small { font-size: 0.66rem; color: var(--muted); font-weight: 700; }
+
+    /* Ingredient Processing Cards */
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+    .ing-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      padding: 10px;
+      box-shadow: 0 4px 0 var(--ink);
+      display: grid;
+      gap: 7px;
+    }
+    .ing-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 900; font-size: 0.88rem;
+    }
+    .badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 900;
+      border: 2px solid var(--ink); color: var(--ink);
+    }
+    .b-cut { background: #fdcb6e; }
+    .b-cook { background: #ff9f43; }
+    .b-brew { background: #a29bfe; }
+    .b-base { background: #55efc4; }
+    .b-ice  { background: #74b9ff; }
+    .flow-row {
+      display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap;
+    }
+    .node {
+      background: #13222e; border: 2px solid var(--ink); border-radius: 12px;
+      padding: 4px 6px; display: grid; justify-items: center; gap: 2px; min-width: 64px;
+    }
+    .node span { font-size: 0.7rem; font-weight: 800; text-align: center; }
+    .arrow { font-weight: 900; color: var(--mint); font-size: 0.85rem; }
+    .arrow small { display: block; font-size: 0.64rem; color: var(--amber); text-align: center; }
+
+    /* Recipe Combination Grid */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 10px;
+    }
+    .rec-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 0 var(--ink);
+      display: grid;
+      gap: 8px;
+    }
+    .rec-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .rec-name { font-weight: 900; font-size: 0.94rem; }
+    .price-pill {
+      background: var(--amber); color: var(--ink);
+      border: 2.5px solid var(--ink); border-radius: 999px;
+      padding: 2px 10px; font-weight: 900; font-size: 0.84rem; white-space: nowrap;
+    }
+    .rec-eq {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: #12202c; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 8px;
+    }
+    .mini-box {
+      display: grid; justify-items: center; gap: 1px; min-width: 44px;
+    }
+    .mini-box span { font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+    .mini-box.out span { color: var(--mint); font-weight: 900; }
+    .op { font-weight: 900; font-size: 0.9rem; color: var(--amber); }
+
+    /* Level Roadmap Cards */
+    .lvl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .lvl-card {
+      background: var(--card); border: 3px solid var(--ink); border-radius: 15px;
+      padding: 11px 12px; box-shadow: 0 4px 0 var(--ink);
+      display: grid; gap: 5px; font-size: 0.8rem;
+    }
+    .lvl-card h3 { margin: 0; font-size: 0.9rem; color: var(--mint); }
+    .lvl-card .tag { font-weight: 800; color: var(--amber); font-size: 0.74rem; }
+    canvas.spr { display: block; image-rendering: auto; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Bếp Xanh Bão Táp · Preview Hệ Thống Món Mới</div>
+      <h1>Nguyên Liệu &amp; Công Thức (Bánh Mì · Cơm Tấm · Đồ Chiên · Nước)</h1>
+      <p class="sub">
+        Bỏ Phở nước dùng lằng nhằng, giữ chuẩn hệ thống món đường phố Việt siêu dễ chơi:
+        <strong>Bánh Mì Chả / Thập Cẩm</strong>, <strong>Cơm Tấm (Sườn rán + Dưa chuột + Trứng)</strong>, <strong>Khoai / Gà Rán</strong> &amp; <strong>Cà Phê / Trà Chanh / Trà Đào / Trà Sữa</strong>!
+      </p>
+    </div>
+    <div class="nav-btns">
+      <a class="pill-btn secondary" href="bep-xanh-preview.html">← Chơi thử bản hiện tại</a>
+      <a class="pill-btn" href="cartoon-characters.html">Bộ Nhân Vật 2D →</a>
+    </div>
+  </header>
+
+  <!-- 1. Interactive Recipe Mixer -->
+  <section class="section">
+    <div class="sec-head">
+      <h2>1. Bàn Ghép Thử Công Thức (`A + B + ... → C`)</h2>
+      <div class="sec-note">Chạm vào các nguyên liệu bên dưới để thử ghép thành món hoàn chỉnh</div>
+    </div>
+    <div class="mixer">
+      <div class="mixer-top">
+        <div class="tray-slots" id="mixer-tray">
+          <span style="color:var(--muted);font-size:0.82rem;font-weight:700;">Chạm nguyên liệu bên dưới để bỏ vào khay/ly ghép thử...</span>
+        </div>
+        <div class="mixer-result" id="mixer-result">
+          <canvas id="res-canvas" class="spr" width="52" height="52"></canvas>
+          <div>
+            <div style="font-weight:900;font-size:0.9rem;" id="res-title">Chưa chọn nguyên liệu</div>
+            <div style="font-size:0.76rem;color:var(--muted);" id="res-desc">Chọn Nền (B.mì / Đá / Hộp...) + Nhân hoặc Topping</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.76rem;color:var(--mint);font-weight:800;">Chọn nguyên liệu đã sơ chế / pha sẵn để ghép:</span>
+        <button class="tab" id="btn-clear-mix">Xóa khay ghép</button>
+      </div>
+      <div class="mixer-palette" id="mixer-palette"></div>
+    </div>
+  </section>
+
+  <!-- 2. Raw -> Processed -->
+  <section class="section">
+    <div class="sec-head">
+      <h2>2. Sơ Đồ Sơ Chế Nguyên Liệu (`A → A'`)</h2>
+      <div class="sec-note">Mọi nguyên liệu đều có vai trò rõ ràng trên Thớt, Chảo Chiên, hoặc Máy Ủ Trà/Cà Phê</div>
+    </div>
+    <div class="ing-grid" id="ing-grid"></div>
+  </section>
+
+  <!-- 3. All Dish Combinations + Combos -->
+  <section class="section">
+    <div class="sec-head">
+      <h2>3. Bảng Kết Hợp Thành Món (`A + B → C`) &amp; Đơn Combo</h2>
+      <div class="tabs" id="cat-tabs">
+        <button class="tab active" data-cat="all">Tất cả (20)</button>
+        <button class="tab" data-cat="banhmi">Bánh Mì (3)</button>
+        <button class="tab" data-cat="fastfood">Cơm Tấm &amp; Đồ Chiên (5)</button>
+        <button class="tab" data-cat="drinks">Cà Phê &amp; Trà (6)</button>
+        <button class="tab" data-cat="combos">Đơn Combo Xe Xanh SM (6)</button>
+      </div>
+    </div>
+    <div class="rec-grid" id="rec-grid"></div>
+  </section>
+
+  <!-- 4. Proposed 4-Level Progression -->
+  <section class="section">
+    <div class="sec-head">
+      <h2>4. Đề Xuất Lộ Trình 4 Màn Chơi (Dễ → Căng)</h2>
+      <div class="sec-note">Mỗi màn chỉ mở thêm 1–2 trạm chế biến, tránh rối ở những màn đầu</div>
+    </div>
+    <div class="lvl-grid">
+      <div class="lvl-card">
+        <div class="tag">MÀN 1 · 90s · 2 BAY</div>
+        <h3>Bánh Mì Chả &amp; CF Sáng</h3>
+        <div><strong>B.Mì Ốp La (20k)</strong>, <strong>B.Mì Chả (25k)</strong>, <strong>B.Mì Thập Cẩm (35k)</strong> + <strong>CF Đen/Sữa Đá (15k–20k)</strong>.</div>
+        <div style="color:var(--muted);">Làm quen: Thái Chả / Dưa rau → Rán trứng → Ghép Bánh mì · Ủ Cà phê + Đá.</div>
+      </div>
+      <div class="lvl-card">
+        <div class="tag">MÀN 2 · 105s · 3 BAY</div>
+        <h3>Trà Chanh &amp; Khoai Chiên</h3>
+        <div>Mở <strong>Khoai Chiên (20k)</strong> &amp; <strong>Trà Chanh (15k)</strong> + Combo Trà Chanh.</div>
+        <div style="color:var(--muted);">Áp lực: Khoai thái cọng rán nhanh cháy + Chanh thái lát pha Trà!</div>
+      </div>
+      <div class="lvl-card">
+        <div class="tag">MÀN 3 · 110s · 3 BAY</div>
+        <h3>Cơm Tấm &amp; Trà Đào</h3>
+        <div>Mở <strong>Cơm Sườn (35k)</strong>, <strong>Cơm Tấm (45k)</strong> (Cơm + Sườn rán + Ốp la + Dưa chuột) &amp; <strong>Trà Đào (25k)</strong>.</div>
+        <div style="color:var(--muted);">Áp lực: Cơm &amp; Bánh mì dùng chéo Trứng + Dưa rau — cẩn thận ghép nhầm hộp!</div>
+      </div>
+      <div class="lvl-card">
+        <div class="tag">MÀN 4 · 120s · 3 BAY</div>
+        <h3>Siêu Tiệm Full · Gà Rán</h3>
+        <div>Mở thêm <strong>Gà Rán (35k)</strong>, <strong>Set Gà Khoai (50k)</strong>, <strong>Trà Sữa (25k)</strong> &amp; <strong>Trà Nhiệt Đới (30k)</strong>!</div>
+        <div style="color:var(--muted);">Áp lực: Full 14 món + Combo 2–3 món dồn dập (70k–100k)!</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const INK = '#15121d';
+
+  function prepCanvas(canvas, w, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return ctx;
+  }
+  function sf(ctx, fill, lw = 2.4) {
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
+  }
+  function rr(ctx, x, y, w, h, r, fill, stroke = INK, lw = 2.4) {
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke && lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
+  }
+
+  function drawSpr(ctx, id, x, y, sc = 1.25) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    if (id === 'pork_raw' || id === 'pork_cook') {
+      const col = id === 'pork_raw' ? '#ff8fa3' : '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(-13, 1); ctx.bezierCurveTo(-14, -10, -1, -13, 8, -9);
+      ctx.bezierCurveTo(15, -5, 14, 7, 5, 10); ctx.bezierCurveTo(-3, 12, -13, 9, -13, 1);
+      sf(ctx, id === 'pork_raw' ? '#ffe4e8' : col, 2.2);
+      if (id === 'pork_raw') {
+        ctx.beginPath();
+        ctx.moveTo(-10, 1); ctx.bezierCurveTo(-10, -7, 0, -9, 6, -6);
+        ctx.bezierCurveTo(11, -3, 10, 6, 3, 7); ctx.bezierCurveTo(-2, 8, -10, 6, -10, 1);
+        sf(ctx, '#ff8fa3', 1.4);
+      } else {
+        ctx.fillStyle = '#9a3412'; ctx.beginPath(); ctx.ellipse(0, 4, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-2, 4); ctx.moveTo(0, -5); ctx.lineTo(4, 4); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(6.5, 2, 2.8, 0, Math.PI * 2); sf(ctx, '#fff', 1.6);
+    } else if (id === 'pork_cut') {
+      [-4, 0, 4].forEach((ox, i) => {
+        ctx.save(); ctx.translate(ox * 0.4, (i - 1) * 4); ctx.rotate((i - 1) * 0.12);
+        rr(ctx, -9, -3.5, 18, 6.2, 3, '#ff8fa3', INK, 1.9);
+        ctx.fillStyle = '#ffe4e8'; ctx.fillRect(-7, -2.5, 14, 2);
+        ctx.restore();
+      });
+    } else if (id === 'egg_raw') {
+      ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 11, 0.12, 0, Math.PI * 2); sf(ctx, '#f6d3a6', 2.2);
+      ctx.fillStyle = '#d89b60'; ctx.beginPath(); ctx.arc(1.5, 2, 7, 0.2, Math.PI * 0.95); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-2.8, -4.2, 2.2, 3.6, -0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'egg_cook') {
+      ctx.beginPath();
+      ctx.moveTo(-12, 0); ctx.bezierCurveTo(-13, -9, -4, -12, 4, -9);
+      ctx.bezierCurveTo(13, -9, 14, 2, 8, 8); ctx.bezierCurveTo(2, 12, -11, 10, -12, 0);
+      sf(ctx, '#ffffff', 2.2);
+      ctx.beginPath(); ctx.arc(0, -0.5, 5.6, 0, Math.PI * 2); sf(ctx, '#f59e0b', 1.8);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-0.5, -1.5, 3.8, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'herb_raw') {
+      ctx.strokeStyle = '#047857'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(0, 2); ctx.stroke();
+      [[-5.5, 0, -0.55], [5.5, 0, 0.55], [0, -4.5, 0]].forEach(([lx, ly, rot], idx) => {
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot);
+        ctx.beginPath(); ctx.ellipse(0, 0, 5, 7.8, 0, 0, Math.PI * 2); sf(ctx, idx === 2 ? '#26de81' : '#10b981', 2);
+        ctx.restore();
+      });
+    } else if (id === 'herb_cut') {
+      ctx.beginPath(); ctx.arc(-5, 2, 5.5, 0, Math.PI * 2); sf(ctx, '#4ade80', 1.9);
+      ctx.fillStyle = '#dcfce7'; ctx.beginPath(); ctx.arc(-5, 2, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, 3, 5.2, 0, Math.PI * 2); sf(ctx, '#22c55e', 1.9);
+      ctx.beginPath(); ctx.arc(0, -4, 4.4, 0, Math.PI * 2); sf(ctx, '#10b981', 1.9);
+    } else if (id === 'potato_raw') {
+      ctx.beginPath(); ctx.ellipse(0, 0, 11.5, 8.5, -0.2, 0, Math.PI * 2); sf(ctx, '#d4a373', 2.2);
+      ctx.fillStyle = '#a97142'; ctx.beginPath(); ctx.ellipse(2, 3, 8, 3, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6f4e37'; ctx.beginPath(); ctx.arc(-4, -2, 1.1, 0, Math.PI * 2); ctx.arc(3, 1, 1.1, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'potato_cut') {
+      [-5, -1, 3, 7].forEach((sx, i) => {
+        ctx.save(); ctx.translate(sx, 0); ctx.rotate(-0.15 + i * 0.08);
+        rr(ctx, -2, -9, 4, 18, 1.5, '#fef08a', INK, 1.7);
+        ctx.restore();
+      });
+    } else if (id === 'potato_cook') {
+      // Red carton + golden crispy fries
+      [-5, -1.5, 2, 5.5].forEach((fx, i) => {
+        rr(ctx, fx - 2, -13 + (i % 2) * 2, 4, 14, 1.5, '#facc15', INK, 1.7);
+      });
+      ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.lineTo(7, 11); ctx.lineTo(-7, 11); ctx.closePath();
+      sf(ctx, '#ef4444', 2.2);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 4.5, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'chicken_raw' || id === 'chicken_cook') {
+      const meat = id === 'chicken_raw' ? '#fda4af' : '#d97706';
+      ctx.save(); ctx.rotate(-0.35);
+      rr(ctx, 2, -3, 11, 6, 3, '#fef3c7', INK, 2);
+      ctx.beginPath(); ctx.arc(12, -2, 2.5, 0, Math.PI * 2); sf(ctx, '#fef3c7', 1.6);
+      ctx.beginPath(); ctx.ellipse(-4, 0, 10, 8, 0, 0, Math.PI * 2); sf(ctx, meat, 2.3);
+      if (id === 'chicken_cook') {
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.ellipse(-6, -3, 5, 2.5, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9a3412'; ctx.beginPath(); ctx.arc(-2, 3, 1.5, 0, Math.PI * 2); ctx.arc(-8, 1, 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (id === 'com_chicken_fries') {
+      rr(ctx, -14, -10, 28, 21, 5.5, '#16a34a', INK, 2.2);
+      rr(ctx, -12, -8, 24, 17, 4, '#22c55e', null, 0);
+      [-8, -5, -2].forEach(fx => rr(ctx, fx, -9, 3, 10, 1.2, '#facc15', INK, 1.4));
+      ctx.beginPath(); ctx.ellipse(5, 1, 6.5, 5, -0.3, 0, Math.PI * 2); sf(ctx, '#d97706', 1.8);
+      ctx.beginPath(); ctx.arc(-4, 5, 3, 0, Math.PI * 2); sf(ctx, '#4ade80', 1.3);
+    } else if (id === 'bread') {
+      ctx.save(); ctx.rotate(-0.3);
+      ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2); sf(ctx, '#f59e0b', 2.2);
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-3, 2); ctx.moveTo(0, -3); ctx.lineTo(3, 2); ctx.moveTo(6, -3); ctx.lineTo(9, 2); ctx.stroke();
+      ctx.restore();
+    } else if (id === 'rice') {
+      ctx.beginPath(); ctx.arc(0, -2, 10, Math.PI * 0.95, Math.PI * 2.05); sf(ctx, '#ffffff', 2.1);
+      ctx.beginPath(); ctx.moveTo(-11.5, -1); ctx.lineTo(11.5, -1); ctx.quadraticCurveTo(9, 10, 0, 10); ctx.quadraticCurveTo(-9, 10, -11.5, -1);
+      sf(ctx, '#38bdf8', 2.2);
+    } else if (id === 'coffee') {
+      [[-5, -2, -0.35], [5, -1, 0.45], [0, 4, 0.1]].forEach(([bx, by, rot]) => {
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(rot);
+        ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 6.2, 0, 0, Math.PI * 2); sf(ctx, '#6b4423', 1.9);
+        ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, -4); ctx.quadraticCurveTo(1.5, 0, 0, 4); ctx.stroke();
+        ctx.restore();
+      });
+    } else if (id === 'tea') {
+      [[-5, 1, -0.5], [5, 0, 0.5], [0, -4, 0]].forEach(([lx, ly, rot]) => {
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot);
+        ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 8, 0, 0, Math.PI * 2); sf(ctx, '#16a34a', 1.9);
+        ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -4); ctx.stroke();
+        ctx.restore();
+      });
+    } else if (id === 'coffee_brew' || id === 'tea_brew') {
+      const col = id === 'coffee_brew' ? '#451a03' : '#d97706';
+      ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(8, -4); ctx.lineTo(6.5, 10); ctx.lineTo(-6.5, 10); ctx.closePath();
+      sf(ctx, col, 2.2);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(8.5, 2, 4, -Math.PI/2, Math.PI/2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-3, -7); ctx.lineTo(-1, -13); ctx.moveTo(3, -7); ctx.lineTo(5, -13); ctx.stroke();
+    } else if (id === 'lemon_raw') {
+      ctx.beginPath(); ctx.ellipse(0, 0, 11, 8.5, -0.25, 0, Math.PI * 2); sf(ctx, '#22c55e', 2.2);
+      ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.ellipse(-3, -3, 4, 1.8, -0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'lemon_cut') {
+      ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); sf(ctx, '#16a34a', 2.2);
+      ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); sf(ctx, '#fef08a', 1.4);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+      for (let a = 0; a < 6; a++) {
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a * Math.PI / 3) * 8, Math.sin(a * Math.PI / 3) * 8); ctx.stroke();
+      }
+    } else if (id === 'peach_raw') {
+      ctx.beginPath(); ctx.arc(0, 1, 10, 0, Math.PI * 2); sf(ctx, '#fb923c', 2.2);
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(3, -1, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(3, -10, 4.5, 2.5, -0.4, 0, Math.PI * 2); sf(ctx, '#22c55e', 1.6);
+    } else if (id === 'peach_cut') {
+      [-4, 4].forEach((ox, i) => {
+        ctx.save(); ctx.translate(ox, i === 0 ? 1 : -1); ctx.rotate(i === 0 ? -0.4 : 0.35);
+        ctx.beginPath(); ctx.arc(0, 2, 9, Math.PI, 0); ctx.quadraticCurveTo(0, 7, -9, 2); sf(ctx, '#fb923c', 2);
+        ctx.restore();
+      });
+    } else if (id === 'milk') {
+      rr(ctx, -7.5, -10, 15, 20, 3, '#fffbeb', INK, 2.1);
+      rr(ctx, -7.5, -2.5, 15, 8.5, 0, '#0284c7', INK, 1.7);
+      rr(ctx, -8.5, -11, 17, 3.5, 1.5, '#cbd5e1', INK, 1.7);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 2, 2.4, 0, Math.PI * 2); ctx.fill();
+    } else if (id === 'ice') {
+      rr(ctx, -9, -4, 11, 11, 2.5, '#bae6fd', INK, 2);
+      rr(ctx, -1, -9, 11, 11, 2.5, '#e0f2fe', INK, 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(1, -7, 3.5, 2.5); ctx.fillRect(-7, -2, 3.5, 2.5);
+    } else if (id === 'cha_raw') {
+      ctx.save(); ctx.rotate(-0.25);
+      rr(ctx, -12, -6, 24, 12, 4, '#4ade80', INK, 2.2);
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(-6, 6); ctx.moveTo(6, -6); ctx.lineTo(6, 6); ctx.stroke();
+      ctx.restore();
+    } else if (id === 'cha_cut') {
+      [[-5, 2], [0, -3], [5, 2]].forEach(([cx, cy]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); sf(ctx, '#fecdd3', 1.9);
+        ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.arc(cx + 1, cy + 1, 2.3, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (id === 'bm_egg' || id === 'bm_cha' || id === 'bm_mix') {
+      ctx.save(); ctx.rotate(-0.2);
+      ctx.beginPath(); ctx.ellipse(0, 1, 15, 8.5, 0, 0, Math.PI * 2); sf(ctx, '#d97706', 2.2);
+      ctx.beginPath(); ctx.ellipse(0, -1, 14, 6.2, 0, 0, Math.PI * 2); sf(ctx, '#f59e0b', 1.8);
+      ctx.beginPath(); ctx.ellipse(-1, -3.5, 10, 3.4, 0, 0, Math.PI * 2); sf(ctx, '#22c55e', 1.6);
+      if (id === 'bm_egg' || id === 'bm_mix') {
+        ctx.beginPath(); ctx.arc(-4.5, -4, 3.8, 0, Math.PI * 2); sf(ctx, '#ffffff', 1.4);
+        ctx.beginPath(); ctx.arc(-4.5, -4, 2.2, 0, Math.PI * 2); sf(ctx, '#f59e0b', 1.2);
+      }
+      if (id === 'bm_cha' || id === 'bm_mix') {
+        ctx.beginPath(); ctx.arc(3.5, -4.5, 3.6, 0, Math.PI * 2); sf(ctx, '#fda4af', 1.4);
+      }
+      ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(10, -5); ctx.lineTo(8, 8.5); ctx.lineTo(-2, 8.5); ctx.closePath(); sf(ctx, '#e7cba9', 1.6);
+      ctx.restore();
+    } else if (id === 'com_suon' || id === 'com_tam') {
+      rr(ctx, -12, -15, 24, 9, 4, '#86efac', INK, 1.9);
+      rr(ctx, -14, -9, 28, 20, 5, '#16a34a', INK, 2.2);
+      ctx.beginPath(); ctx.arc(-6, 1, 5.5, 0, Math.PI * 2); sf(ctx, '#ffffff', 1.7);
+      rr(ctx, -1, -5, 10.5, 7, 3, '#c2410c', INK, 1.7);
+      if (id === 'com_tam') {
+        ctx.beginPath(); ctx.arc(4, 4.5, 4.5, 0, Math.PI * 2); sf(ctx, '#ffffff', 1.5);
+        ctx.beginPath(); ctx.arc(4, 4.5, 2.3, 0, Math.PI * 2); sf(ctx, '#f59e0b', 1.2);
+      }
+    } else if (id.startsWith('drink_')) {
+      const map = {
+        drink_cf_black: { liq: '#451a03', bot: null, straw: '#059669', badge: null },
+        drink_cf_milk:  { liq: '#b45309', bot: '#fef3c7', straw: '#059669', badge: null },
+        drink_tea_lemon:{ liq: '#eab308', bot: '#fef9c3', straw: '#16a34a', badge: 'lemon' },
+        drink_tea_peach:{ liq: '#f97316', bot: '#fed7aa', straw: '#ea580c', badge: 'peach' },
+        drink_tea_milk: { liq: '#d6a477', bot: '#334155', straw: '#ec4899', badge: 'boba' },
+        drink_tea_trop: { liq: '#f59e0b', bot: '#fde047', straw: '#ef4444', badge: 'trop' },
+      }[id];
+      ctx.beginPath(); ctx.moveTo(-8.5, -7); ctx.lineTo(8.5, -7); ctx.lineTo(6.5, 12); ctx.lineTo(-6.5, 12); ctx.closePath();
+      sf(ctx, map.liq, 2.2);
+      if (map.bot) {
+        ctx.beginPath(); ctx.moveTo(-6.8, 5); ctx.lineTo(6.8, 5); ctx.lineTo(6.3, 11); ctx.lineTo(-6.3, 11); ctx.closePath();
+        ctx.fillStyle = map.bot; ctx.fill();
+      }
+      if (map.badge === 'boba') {
+        ctx.fillStyle = '#1e293b';
+        [-3, 0, 3].forEach(bx => { ctx.beginPath(); ctx.arc(bx, 8, 1.5, 0, Math.PI * 2); ctx.fill(); });
+      }
+      rr(ctx, -4.5, -5.5, 4, 4, 1, 'rgba(224,242,254,0.88)', INK, 1);
+      rr(ctx, 0.5, -5, 4, 4, 1, 'rgba(224,242,254,0.88)', INK, 1);
+      if (map.badge === 'lemon' || map.badge === 'trop') {
+        ctx.beginPath(); ctx.arc(4, -2, 3.6, 0, Math.PI * 2); sf(ctx, '#bef264', 1.2);
+      }
+      if (map.badge === 'peach' || map.badge === 'trop') {
+        ctx.beginPath(); ctx.arc(-4, -1, 3.4, 0, Math.PI * 2); sf(ctx, '#fb923c', 1.2);
+      }
+      ctx.beginPath(); ctx.arc(0, -7, 8.5, Math.PI, 0); sf(ctx, 'rgba(241,245,249,0.88)', 1.9);
+      ctx.strokeStyle = map.straw; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(2, -7); ctx.lineTo(5, -16); ctx.stroke();
+    } else if (id === 'combo_badge') {
+      drawSpr(ctx, 'bm_egg', -5, 2, 0.72);
+      drawSpr(ctx, 'drink_cf_milk', 7, -1, 0.75);
+    }
+    ctx.restore();
+  }
+
+  function makeSprEl(id, size = 44, sc = 1.25) {
+    const c = document.createElement('canvas');
+    c.className = 'spr';
+    const ctx = prepCanvas(c, size, size);
+    drawSpr(ctx, id, size / 2, size / 2 + 2, sc);
+    return c;
+  }
+
+  // 1. Render Raw -> Processed Cards
+  const PROCESSING = [
+    {
+      title: 'Sườn Heo (Rán Cơm Tấm)',
+      badge: ['Thớt + Chảo', 'b-cook'],
+      steps: [
+        { id: 'pork_raw', label: 'Sườn sống' },
+        { arrow: 'Thớt 3x' },
+        { id: 'pork_cut', label: 'Sườn thái' },
+        { arrow: 'Chảo 4s' },
+        { id: 'pork_cook', label: 'Sườn rán' },
+      ],
+    },
+    {
+      title: 'Chả Lụa (Nhân Bánh Mì)',
+      badge: ['Thớt 3x', 'b-cut'],
+      steps: [
+        { id: 'cha_raw', label: 'Đòn chả' },
+        { arrow: 'Thớt 3x' },
+        { id: 'cha_cut', label: 'Chả thái' },
+      ],
+    },
+    {
+      title: 'Trứng Gà (Ốp La)',
+      badge: ['Chảo 4s', 'b-cook'],
+      steps: [
+        { id: 'egg_raw', label: 'Trứng sống' },
+        { arrow: 'Chảo 4s' },
+        { id: 'egg_cook', label: 'Ốp la' },
+      ],
+    },
+    {
+      title: 'Khoai Tây & Đùi Gà Rán',
+      badge: ['Chảo Chiên', 'b-cook'],
+      steps: [
+        { id: 'potato_raw', label: 'Khoai' },
+        { arrow: 'Thớt' },
+        { id: 'potato_cut', label: 'Cọng' },
+        { arrow: '3.5s' },
+        { id: 'potato_cook', label: 'Khoai Chiên' },
+        { id: 'chicken_raw', label: 'Đùi gà' },
+        { arrow: '5s' },
+        { id: 'chicken_cook', label: 'Gà Rán' },
+      ],
+    },
+    {
+      title: 'Dưa Chuột / Rau, Chanh & Đào',
+      badge: ['Thớt Thái', 'b-cut'],
+      steps: [
+        { id: 'herb_raw', label: 'Dưa/Rau' },
+        { arrow: '→' },
+        { id: 'herb_cut', label: 'Dưa thái' },
+        { id: 'lemon_raw', label: 'Chanh' },
+        { arrow: '→' },
+        { id: 'lemon_cut', label: 'Chanh lát' },
+        { id: 'peach_raw', label: 'Đào' },
+        { arrow: '→' },
+        { id: 'peach_cut', label: 'Đào lát' },
+      ],
+    },
+    {
+      title: 'Cốt Cà Phê & Cốt Trà + Đá',
+      badge: ['Máy Ủ 2s', 'b-brew'],
+      steps: [
+        { id: 'coffee', label: 'Cà phê' },
+        { arrow: 'Ủ 2s' },
+        { id: 'coffee_brew', label: 'Cốt CF' },
+        { id: 'tea', label: 'Trà lá' },
+        { arrow: 'Ủ 2s' },
+        { id: 'tea_brew', label: 'Cốt Trà' },
+        { id: 'ice', label: 'Đá viên' },
+      ],
+    },
+  ];
+
+  const ingGrid = document.getElementById('ing-grid');
+  PROCESSING.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'ing-card';
+    const head = document.createElement('div');
+    head.className = 'ing-title';
+    head.innerHTML = `<span>${p.title}</span><span class="badge ${p.badge[1]}">${p.badge[0]}</span>`;
+    const row = document.createElement('div');
+    row.className = 'flow-row';
+    p.steps.forEach(st => {
+      if (st.arrow) {
+        const a = document.createElement('div');
+        a.className = 'arrow';
+        a.innerHTML = `<small>${st.arrow}</small>→`;
+        row.appendChild(a);
+      } else {
+        const n = document.createElement('div');
+        n.className = 'node';
+        n.appendChild(makeSprEl(st.id, 38, 1.05));
+        const sp = document.createElement('span');
+        sp.textContent = st.label;
+        n.appendChild(sp);
+        row.appendChild(n);
+      }
+    });
+    card.append(head, row);
+    ingGrid.appendChild(card);
+  });
+
+  // 2. Recipes & Combinations
+  const PART_META = {
+    bread:        { label: 'Bánh mì', group: 'Nền' },
+    rice:         { label: 'Cơm tấm', group: 'Nền' },
+    cha_cut:      { label: 'Chả thái', group: 'Thớt' },
+    pork_cook:    { label: 'Sườn rán', group: 'Chảo' },
+    egg_cook:     { label: 'Ốp la', group: 'Chảo' },
+    herb_cut:     { label: 'Dưa & Rau', group: 'Thớt' },
+    potato_cook:  { label: 'Khoai chiên', group: 'Chảo' },
+    chicken_cook: { label: 'Gà rán', group: 'Chảo' },
+    coffee_brew:  { label: 'Cốt CF', group: 'Máy' },
+    tea_brew:     { label: 'Cốt Trà', group: 'Máy' },
+    lemon_cut:    { label: 'Chanh lát', group: 'Thớt' },
+    peach_cut:    { label: 'Đào lát', group: 'Thớt' },
+    milk:         { label: 'Sữa đặc', group: 'Quầy' },
+    ice:          { label: 'Đá viên', group: 'Quầy' },
+  };
+
+  const RECIPES = [
+    { cat: 'banhmi', id: 'bm_egg',   name: 'Bánh Mì Ốp La',    price: '20k', req: ['bread', 'egg_cook', 'herb_cut'], note: 'B.mì + Ốp la + Dưa rau thái' },
+    { cat: 'banhmi', id: 'bm_cha',   name: 'Bánh Mì Chả',      price: '25k', req: ['bread', 'cha_cut', 'herb_cut'], note: 'B.mì + Chả thái + Dưa rau thái' },
+    { cat: 'banhmi', id: 'bm_mix',   name: 'Bánh Mì Thập Cẩm', price: '35k', req: ['bread', 'cha_cut', 'egg_cook', 'herb_cut'], note: 'Đủ Chả thái + Ốp la + Dưa rau' },
+
+    { cat: 'fastfood', id: 'com_suon', name: 'Cơm Sườn',        price: '35k', req: ['rice', 'pork_cook', 'herb_cut'], note: 'Cơm + Sườn rán + Dưa chuột thái' },
+    { cat: 'fastfood', id: 'com_tam',  name: 'Cơm Tấm',         price: '45k', req: ['rice', 'pork_cook', 'egg_cook', 'herb_cut'], note: 'Sườn đi rán + Dưa chuột + Ốp la!' },
+    { cat: 'fastfood', id: 'potato_cook', name: 'Khoai Tây Chiên', price: '20k', req: ['potato_cut', 'potato_cook'], eqMode: 'process', note: 'Thái cọng → Chiên giòn 3.5s (đóng Hộp)' },
+    { cat: 'fastfood', id: 'chicken_cook', name: 'Gà Rán Giòn',    price: '35k', req: ['chicken_raw', 'chicken_cook'], eqMode: 'process', note: 'Chiên 5s → Đóng Hộp giao ngay' },
+    { cat: 'fastfood', id: 'com_chicken_fries', name: 'Set Gà Khoai', price: '50k', req: ['chicken_cook', 'potato_cook', 'herb_cut'], note: 'Ghép Gà rán + Khoai chiên + Dưa rau!' },
+
+    { cat: 'drinks', id: 'drink_cf_black', name: 'Cà Phê Đen Đá', price: '15k', req: ['coffee_brew', 'ice'], note: 'Ủ CF + Đá' },
+    { cat: 'drinks', id: 'drink_cf_milk',  name: 'Cà Phê Sữa Đá', price: '20k', req: ['coffee_brew', 'milk', 'ice'], note: 'Ủ CF + Sữa + Đá' },
+    { cat: 'drinks', id: 'drink_tea_lemon',name: 'Trà Chanh',     price: '15k', req: ['tea_brew', 'lemon_cut', 'ice'], note: 'Ủ Trà + Chanh thái + Đá' },
+    { cat: 'drinks', id: 'drink_tea_peach',name: 'Trà Đào',       price: '25k', req: ['tea_brew', 'peach_cut', 'ice'], note: 'Ủ Trà + Đào thái + Đá' },
+    { cat: 'drinks', id: 'drink_tea_milk', name: 'Trà Sữa',       price: '25k', req: ['tea_brew', 'milk', 'ice'], note: 'Ủ Trà + Sữa + Đá' },
+    { cat: 'drinks', id: 'drink_tea_trop', name: 'Trà Nhiệt Đới', price: '30k', req: ['tea_brew', 'lemon_cut', 'peach_cut', 'ice'], note: 'Ủ Trà + Chanh + Đào + Đá' },
+
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Sáng',        price: '50k (+10k)', req: ['bm_egg', 'drink_cf_milk'], note: 'B.Mì Ốp La (20k) + CF Sữa (20k) + Bonus 10k' },
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Trà Chanh',   price: '45k (+10k)', req: ['potato_cook', 'drink_tea_lemon'], note: 'Khoai Chiên (20k) + Trà Chanh (15k) + Bonus 10k' },
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Xế Chiều',    price: '60k (+10k)', req: ['bm_cha', 'drink_tea_peach'], note: 'B.Mì Chả (25k) + Trà Đào (25k) + Bonus 10k' },
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Cơm Tấm',     price: '85k (+15k)', req: ['com_tam', 'drink_tea_peach'], note: 'Cơm Tấm (45k) + Trà Đào (25k) + Bonus 15k' },
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Văn Phòng',   price: '75k (+15k)', req: ['bm_mix', 'drink_tea_milk'], note: 'B.Mì Thập Cẩm (35k) + Trà Sữa (25k) + Bonus 15k' },
+    { cat: 'combos', id: 'combo_badge', name: 'Combo Đại Tiệc Gà', price: '85k (+15k)', req: ['chicken_cook', 'potato_cook', 'drink_tea_lemon'], note: 'Gà Rán (35k) + Khoai (20k) + Trà Chanh (15k) + Bonus 15k' },
+  ];
+
+  const ALL_LABELS = {
+    ...Object.fromEntries(Object.entries(PART_META).map(([k, v]) => [k, v.label])),
+    potato_cut: 'Khoai cọng', chicken_raw: 'Đùi gà',
+    bm_egg: 'B.Mì Ốp La', bm_cha: 'B.Mì Chả', bm_mix: 'B.Mì T.Cẩm',
+    com_tam: 'Cơm Tấm',
+    drink_cf_milk: 'CF Sữa Đá', drink_tea_lemon: 'Trà Chanh',
+    drink_tea_peach: 'Trà Đào', drink_tea_milk: 'Trà Sữa',
+  };
+
+  const recGrid = document.getElementById('rec-grid');
+  function renderRecipes(filterCat) {
+    recGrid.innerHTML = '';
+    const list = filterCat === 'all' ? RECIPES : RECIPES.filter(r => r.cat === filterCat);
+    list.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'rec-card';
+      card.innerHTML = `
+        <div class="rec-head">
+          <span class="rec-name">${r.name}</span>
+          <span class="price-pill">${r.price}</span>
+        </div>
+      `;
+      const eq = document.createElement('div');
+      eq.className = 'rec-eq';
+      const inputs = r.eqMode === 'process' ? [r.req[0]] : r.req;
+      inputs.forEach((k, idx) => {
+        if (idx > 0) {
+          const op = document.createElement('span'); op.className = 'op'; op.textContent = '+'; eq.appendChild(op);
+        }
+        const mb = document.createElement('div'); mb.className = 'mini-box';
+        mb.appendChild(makeSprEl(k, 36, 1.0));
+        const sp = document.createElement('span'); sp.textContent = ALL_LABELS[k] || k; mb.appendChild(sp);
+        eq.appendChild(mb);
+      });
+      const eqSign = document.createElement('span'); eqSign.className = 'op'; eqSign.textContent = '='; eq.appendChild(eqSign);
+      const out = document.createElement('div'); out.className = 'mini-box out';
+      if (r.cat === 'combos') {
+        const cc = document.createElement('canvas'); cc.className = 'spr';
+        const cctx = prepCanvas(cc, 46, 40);
+        drawSpr(cctx, r.req[0], 15, 23, 0.82);
+        drawSpr(cctx, r.req[r.req.length - 1], 32, 20, 0.85);
+        out.appendChild(cc);
+      } else {
+        out.appendChild(makeSprEl(r.id, 40, 1.12));
+      }
+      const outSp = document.createElement('span'); outSp.textContent = r.name; out.appendChild(outSp);
+      eq.appendChild(out);
+
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:0.74rem;color:var(--muted);';
+      note.textContent = r.note;
+
+      card.append(eq, note);
+      recGrid.appendChild(card);
+    });
+  }
+  renderRecipes('all');
+
+  document.getElementById('cat-tabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-cat]');
+    if (!btn) return;
+    document.querySelectorAll('#cat-tabs .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderRecipes(btn.dataset.cat);
+  });
+
+  // 3. Interactive Sandbox Mixer
+  const MIXABLE = RECIPES.filter(r => r.cat !== 'combos' && r.eqMode !== 'process');
+  const palette = document.getElementById('mixer-palette');
+  const trayEl = document.getElementById('mixer-tray');
+  const resBox = document.getElementById('mixer-result');
+  const resCanvas = document.getElementById('res-canvas');
+  const resTitle = document.getElementById('res-title');
+  const resDesc = document.getElementById('res-desc');
+  let selected = [];
+
+  Object.entries(PART_META).forEach(([key, meta]) => {
+    const btn = document.createElement('button');
+    btn.className = 'pick-item';
+    btn.appendChild(makeSprEl(key, 38, 1.05));
+    const lbl = document.createElement('span'); lbl.textContent = meta.label;
+    const grp = document.createElement('small'); grp.textContent = meta.group;
+    btn.append(lbl, grp);
+    btn.addEventListener('click', () => {
+      if (selected.includes(key)) {
+        selected = selected.filter(x => x !== key);
+      } else {
+        selected.push(key);
+      }
+      updateMixer();
+    });
+    palette.appendChild(btn);
+  });
+
+  document.getElementById('btn-clear-mix').addEventListener('click', () => {
+    selected = []; updateMixer();
+  });
+
+  function updateMixer() {
+    trayEl.innerHTML = '';
+    if (!selected.length) {
+      trayEl.innerHTML = '<span style="color:var(--muted);font-size:0.82rem;font-weight:700;">Chạm nguyên liệu bên dưới để bỏ vào khay/ly ghép thử...</span>';
+      prepCanvas(resCanvas, 52, 52);
+      resBox.className = 'mixer-result';
+      resTitle.textContent = 'Chưa chọn nguyên liệu';
+      resDesc.textContent = 'Thử bấm: Bánh mì + Ốp la + Rau, hoặc Cốt Trà + Chanh + Đá!';
+      return;
+    }
+    selected.forEach(k => {
+      const chip = document.createElement('div');
+      chip.className = 'tray-chip';
+      chip.appendChild(makeSprEl(k, 28, 0.78));
+      const tx = document.createElement('span'); tx.innerHTML = `${PART_META[k].label} <span class="x">×</span>`;
+      chip.appendChild(tx);
+      chip.addEventListener('click', () => { selected = selected.filter(x => x !== k); updateMixer(); });
+      trayEl.appendChild(chip);
+    });
+
+    const exact = MIXABLE.find(r => r.req.length === selected.length && r.req.every(p => selected.includes(p)));
+    const partials = MIXABLE.filter(r => selected.every(p => r.req.includes(p)));
+    const rCtx = prepCanvas(resCanvas, 52, 52);
+
+    if (exact) {
+      resBox.className = 'mixer-result ok';
+      drawSpr(rCtx, exact.id, 26, 28, 1.35);
+      resTitle.textContent = `${exact.name} · ${exact.price}`;
+      resDesc.textContent = exact.note + ' (Khớp chuẩn!)';
+    } else if (partials.length) {
+      resBox.className = 'mixer-result';
+      drawSpr(rCtx, partials[0].id, 26, 28, 1.15);
+      resTitle.textContent = `Đang ghép (${partials.length} hướng)...`;
+      resDesc.textContent = 'Có thể thành: ' + partials.map(p => p.name).join(' / ');
+    } else {
+      resBox.className = 'mixer-result bad';
+      resTitle.textContent = 'Sai công thức!';
+      resDesc.textContent = 'Những món này không ghép cùng nhau — nhớ bấm xóa khay hoặc đưa Cậu Vàng!';
+    }
+  }
+  updateMixer();
+})();
+</script>
+</body>
+</html>

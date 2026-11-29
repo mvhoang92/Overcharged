@@ -1,0 +1,59 @@
+{
+  "size": [
+    84,
+    98
+  ],
+  "scale": 2,
+  "feet": [
+    41,
+    87
+  ],
+  "hands": [
+    41,
+    64
+  ],
+  "clips": {
+    "idle": {
+      "row": 0,
+      "frames": 12,
+      "seconds": 2.4,
+      "loop": true
+    },
+    "walk": {
+      "row": 1,
+      "frames": 12,
+      "seconds": 0.54,
+      "loop": true
+    },
+    "hold": {
+      "row": 2,
+      "frames": 12,
+      "seconds": 2.4,
+      "loop": true
+    },
+    "carry": {
+      "row": 3,
+      "frames": 12,
+      "seconds": 0.64,
+      "loop": true
+    },
+    "chop": {
+      "row": 4,
+      "frames": 9,
+      "seconds": 0.34,
+      "loop": false
+    },
+    "throw": {
+      "row": 5,
+      "frames": 8,
+      "seconds": 0.27,
+      "loop": false
+    },
+    "dash": {
+      "row": 6,
+      "frames": 8,
+      "seconds": 0.22,
+      "loop": false
+    }
+  }
+}

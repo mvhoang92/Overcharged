@@ -13,7 +13,8 @@ page.on('console', (msg) => {
 page.on('pageerror', (err) => errors.push(`PAGEERROR: ${err.message}`));
 
 await page.goto(URL, { waitUntil: 'networkidle' });
-await page.waitForTimeout(2000);
+await page.waitForFunction(() => window.game, { timeout: 30000 });
+await page.waitForTimeout(1500);
 await page.screenshot({ path: `${OUT}/01-initial.png` });
 
 const log = (label, value) => console.log(`${label}: ${JSON.stringify(value)}`);
@@ -27,7 +28,7 @@ log('VEHICLES', await page.evaluate(() => window.game.vehicles.length));
 await page.evaluate(() => {
   const g = window.game;
   const v = g.vehicles[0];
-  g.player.mesh.position.set(v.position.x, 0.8, v.position.z);
+  g.player.group.position.set(v.position.x, 0, v.position.z);
 });
 await page.keyboard.press('Space');
 await page.waitForTimeout(200);
@@ -37,7 +38,7 @@ log('CARRYING', await page.evaluate(() => window.game.player.carrying?.construct
 await page.evaluate(() => {
   const g = window.game;
   const wash = g.stations.find((s) => s.type === 'wash');
-  g.player.mesh.position.set(wash.position.x, 0.8, wash.position.z);
+  g.player.group.position.set(wash.position.x, 0, wash.position.z);
 });
 await page.keyboard.press('Space');
 await page.waitForTimeout(200);
@@ -59,7 +60,7 @@ await page.keyboard.press('Space');
 await page.evaluate(() => {
   const g = window.game;
   const charger = g.stations.find((s) => s.type === 'charger');
-  g.player.mesh.position.set(charger.position.x, 0.8, charger.position.z);
+  g.player.group.position.set(charger.position.x, 0, charger.position.z);
 });
 await page.keyboard.press('Space');
 await page.waitForTimeout(200);
@@ -85,7 +86,7 @@ log('ENTITY_FOUND', entityPos);
 
 // --- 8. Pick up entity ---
 await page.evaluate((pos) => {
-  window.game.player.mesh.position.set(pos.x, 0.8, pos.z);
+  window.game.player.group.position.set(pos.x, 0, pos.z);
 }, entityPos);
 await page.keyboard.press('Space');
 await page.waitForTimeout(200);
@@ -95,7 +96,7 @@ log('CARRYING_ENTITY', await page.evaluate(() => window.game.player.carrying?.co
 await page.evaluate(() => {
   const g = window.game;
   const v = g.vehicles[0];
-  g.player.mesh.position.set(v.position.x - 3, 0.8, v.position.z);
+  g.player.group.position.set(v.position.x - 3, 0, v.position.z);
 });
 await page.keyboard.down('KeyD');
 await page.waitForTimeout(80);
@@ -109,13 +110,13 @@ await page.screenshot({ path: `${OUT}/04-thrown-loaded.png` });
 await page.evaluate(() => {
   const g = window.game;
   const v = g.vehicles[0];
-  g.player.mesh.position.set(v.position.x, 0.8, v.position.z);
+  g.player.group.position.set(v.position.x, 0, v.position.z);
 });
 await page.keyboard.press('Space');
 await page.evaluate(() => {
   const g = window.game;
   const exp = g.stations.find((s) => s.type === 'export');
-  g.player.mesh.position.set(exp.position.x, 0.8, exp.position.z);
+  g.player.group.position.set(exp.position.x, 0, exp.position.z);
 });
 await page.keyboard.press('Space');
 await page.waitForTimeout(400);

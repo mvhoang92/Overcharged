@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bếp Xanh Bão Táp · Bộ Sưu Tập Concept Art</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1917;
+      --panel: #162622;
+      --border: #2e4c44;
+      --mint: #55efc4;
+      --amber: #fdcb6e;
+      --text: #eef7f4;
+      --muted: #98b8ae;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    main { width: min(1220px, 100% - 24px); margin: 0 auto; padding: 24px 0 60px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 22px; }
+    .eyebrow { color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 0.92rem; max-width: 68ch; }
+    .btn {
+      border: 1.5px solid var(--border); background: var(--panel); color: var(--text);
+      border-radius: 10px; padding: 8px 14px; font-size: 0.84rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.primary { background: #00b894; border-color: var(--mint); color: #052019; }
+
+    .section-title {
+      margin: 28px 0 12px; font-size: 0.96rem; color: var(--mint);
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .grid-portrait { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .grid-wide { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1.5px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .card.highlight { border-color: var(--mint); box-shadow: 0 14px 36px rgba(85, 239, 196, 0.14); }
+    .media {
+      background: #0d1513;
+      display: grid; place-items: center;
+      border-bottom: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+    .media img { width: 100%; height: auto; display: block; }
+    .info { padding: 14px 16px; display: grid; gap: 6px; }
+    .tag {
+      display: inline-block; width: fit-content;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 99px;
+      background: rgba(85, 239, 196, 0.14); color: var(--mint);
+    }
+    .tag.new { background: rgba(253, 203, 110, 0.18); color: var(--amber); }
+    .info h2 { margin: 0; font-size: 1.04rem; }
+    .info p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">Overcharged / Bếp Xanh Bão Táp · Concept Art Gallery</div>
+      <h1>So Sánh Các Phong Cách &amp; Concept Art</h1>
+      <p class="sub">Tổng hợp đầy đủ các hướng nhìn từ bản SVG Storybook Phố Việt (đã nâng cấp), Chợ Đêm Neon, Cel-Shaded Overcooked và các bảng nhân vật/item trong repo.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap">
+      <a class="btn primary" href="bep-xanh-preview.html">Chơi thử 4 màn →</a>
+      <a class="btn" href="cartoon-characters.html">Xem nhân vật hoạt hình →</a>
+    </div>
+  </header>
+
+  <div class="section-title">01 / Các Concept Màn Dọc 9:16 (So sánh trực tiếp)</div>
+  <section class="grid-portrait">
+    <article class="card highlight">
+      <div class="media"><img src="generated/v2-storybook-pro.svg" alt="Storybook Phố Việt nâng cấp"></div>
+      <div class="info">
+        <span class="tag new">Mới nâng cấp · Khuyên dùng</span>
+        <h2>Storybook Phố Việt (Hoàn chỉnh)</h2>
+        <p>Nâng cấp từ bản SVG <code>v2-first-delivery</code> + nền <code>banh-mi-street</code>: thêm phố hoa giấy, 2 Bay đón xe, đảo bếp đủ thớt/chảo/hộp, thùng nguyên liệu 2 bên, Cậu Vàng, HUD &amp; dock 3 nút.</p>
+      </div>
+    </article>
+
+    <article class="card highlight">
+      <div class="media"><img src="generated/v2-night-neon.svg" alt="Chợ Đêm Neon Sài Gòn"></div>
+      <div class="info">
+        <span class="tag new">Phong cách khác · Map Đêm</span>
+        <h2>Chợ Đêm Neon Sài Gòn</h2>
+        <p>Tông xanh tím ban đêm tương phản rực rỡ với đèn lồng, biển hiệu neon, đèn pha xe Xanh SM phát sáng và ánh sáng ấm trên đảo bếp (rất hợp làm Màn 3–4).</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="media"><img src="generated/v2-portrait-ingame.jpg" alt="Cel-shaded Arcade Portrait"></div>
+      <div class="info">
+        <span class="tag">Hướng Cel-Shaded Arcade</span>
+        <h2>Hoạt hình Viền Đậm 9:16</h2>
+        <p>Độ tương phản mạnh, viền tối rõ nét kiểu <em>Overcooked / Brawl Stars</em>, cực dễ đọc nút bấm và món ăn trên điện thoại 6 inch.</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="media"><img src="generated/v2-first-delivery.svg" alt="Bản SVG gốc"></div>
+      <div class="info">
+        <span class="tag">Bản gốc trước đó</span>
+        <h2>First Delivery (SVG Pastel)</h2>
+        <p>Bản phác đầu tiên — nét vẽ bánh mì, chảo trứng, Tí và tài xế rất có hồn nhưng còn trống 2 bên sàn bếp và thiếu HUD/thùng nguyên liệu.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="section-title">02 / Concept Bố Cục Ngang, Nhân Vật &amp; Item</div>
+  <section class="grid-wide">
+    <article class="card">
+      <div class="media"><img src="generated/v2-kitchen-dispatch-map.jpg" alt="Map bếp và làn xe"></div>
+      <div class="info">
+        <span class="tag">Môi trường</span>
+        <h2>Quán Phố &amp; Làn Đón Xe</h2>
+        <p>Góc nhìn 3/4 mở rộng thấy rõ nội thất bếp Việt, vỉa hè ghế nhựa và 3 ô xe ngoài đường.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="media"><img src="generated/v2-art-cauvang-drivers.jpg" alt="Cậu Vàng và Tài xế"></div>
+      <div class="info">
+        <span class="tag">Nhân vật phụ</span>
+        <h2>Cậu Vàng &amp; Tài xế Xanh SM</h2>
+        <p>3 biểu cảm Cậu Vàng (chờ, ăn ngon, khét lẹt) + Tài xế Bike &amp; VF 5 mở cốp.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="media"><img src="generated/v2-art-kitchen-items.jpg" alt="Dụng cụ bếp và món ăn"></div>
+      <div class="info">
+        <span class="tag">Item Sheet 4×3</span>
+        <h2>Chảo, Nồi Phở, Bình chữa cháy &amp; Hộp</h2>
+        <p>Bộ sprite dụng cụ bếp và hộp mang đi sạch trên nền trắng để cắt asset.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="media"><img src="generated/v2-ingredients-dishes.jpg" alt="Nguyên liệu và món Việt"></div>
+      <div class="info">
+        <span class="tag">Ẩm thực Việt</span>
+        <h2>Nguyên Liệu &amp; Món Thành Phẩm</h2>
+        <p>Thịt, bò, trứng, bánh mì, cơm, phở, cà phê sữa đá và trạng thái cháy khét.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="media"><img src="generated/v2-chefs-and-drivers.jpg" alt="Lineup đầu bếp"></div>
+      <div class="info">
+        <span class="tag">Nhân vật chính</span>
+        <h2>Đầu Bếp &amp; Tài Xế</h2>
+        <p>Lineup nhân viên bếp (bếp trưởng, phụ bếp, đóng gói) và đội giao hàng.</p>
+      </div>
+    </article>
+    <article class="card">
+      <div class="media"><img src="generated/characters-v2-vietnam.png" alt="Biến thể Việt hóa"></div>
+      <div class="info">
+        <span class="tag">Skin sự kiện</span>
+        <h2>Biến Thể Việt Hóa (Nón Lá / Áo Dài)</h2>
+        <p>Concept trang phục lễ hội / sự kiện từ bộ asset ban đầu của dự án.</p>
+      </div>
+    </article>
+  </section>
+</main>
+</body>
+</html>

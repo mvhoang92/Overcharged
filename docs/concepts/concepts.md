@@ -21,11 +21,12 @@
 
 | # | Tên | Vai trò (flavor) | Ngoại hình | Stats |
 |---|---|---|---|---|
-| 1 | **Tí Điện** | Kỹ thuật viên | Nam, đầu 20s, tóc xù đen, đồng phục cyan-teal, đai dụng cụ, cầm cờ lê | Giống hệt |
-| 2 | **Na Nước** | Nhân viên rửa xe | Nữ, tóc đuôi ngựa, tạp dề vàng-green, găng cao su, bình xịt | Giống hệt |
-| 3 | **Hùng Búa** | Điều phối viên | Nam lực điền, nón bảo hộ, vest cam, găng tay to | Giống hệt |
-| 4 | **Chị Thảo** | Quản lý ca | Nữ 30s, kính, đồng phục tím-teal, cầm clipboard | Giống hệt |
+| 1 | **Tí Điện** | Kỹ thuật viên | Nam, đầu 20s, tóc xù đen, áo xanh nước biển, đai dụng cụ, cầm cờ lê | Giống hệt |
+| 2 | **Na Nước** | Nhân viên rửa xe | Nữ, tóc đuôi ngựa, tạp dề đỏ, găng cao su, bình xịt | Giống hệt |
+| 3 | **Hùng Búa** | Điều phối viên | Nam lực điền, đồng phục và mũ bảo hộ tím, găng tay to | Giống hệt |
+| 4 | **Chị Thảo** | Quản lý ca | Nữ 30s, kính, đồng phục vàng, cầm clipboard | Giống hệt |
 
+- Tài xế NPC mặc áo cùng màu chủ đạo của phương tiện. Xe máy điện và VF 5 trong preview đều dùng xanh ngọc.
 - "Vai trò" chỉ là flavor text cho marketing — không ảnh hưởng gameplay.
 - **Animation cần:** walk 4 hướng × 4 frame (16), carry 4 hướng × 2 (8), action 2, idle 2 → ~28 frame/nhân vật
 - **MVP placeholder:** vòng tròn màu + mũi tên hướng
@@ -36,13 +37,13 @@
 |---|---|---|---|---|---|
 | 1 | **Trạm Quận 1** | Trung tâm thành phố, hoàng hôn, neon | Vòng chuẩn: Intake góc trái-trên, Wash trái-dưới, 2 Charger giữa-trên, Accessory phải, Export phải-trên | Lane xe máy ngang giữa map | Dễ (tutorial) |
 | 2 | **Trạm Sân Bay** | Sân bay, đèn runway, máy bay | Dài ngang: trạm trải xa, hành lang dài | Xe đẩy hành lý cắt dọc | Trung bình (routing) |
-| 3 | **Trạm Cao Tốc** | Cao tốc đêm, mưa, xe tải | Compact: trạm gần nhau, chỉ 1 charger | Cúp điện thường xuyên, xe tải tốc cao | Khó (quản lý tài nguyên) |
+| 3 | **Trạm Quốc Lộ** | Quốc lộ về đêm, mưa, xe tải | Trạm nằm gần nhau; hai cổng Quốc lộ và Đường quê | Cúp điện theo đợt, xe tải đi ngang | Khó (quản lý tài nguyên) |
 
 **Map elements chung:**
 - Sàn: bê tông + vạch kẻ đỗ xe, vết dầu
 - Lane giao thông: dải đường + mũi tên trắng, NPC chạy ngang
 - Trang trí: cọc giao thông, cây chậu, banner Xanh SM, biển V-Green, dây sạc
-- Background: city/airport/highway (static cho MVP, parallax sau)
+- Background: phố / sân bay / quốc lộ (tĩnh cho MVP, parallax sau)
 
 **Layout sketch — Trạm Quận 1:**
 
@@ -69,12 +70,15 @@
 
 | Thuộc tính | Giá trị | Kênh hiển thị |
 |---|---|---|
-| Loại | Khách / Hàng | **Icon** trên đầu (người / hộp) |
-| Hạng | Thường / VIP | **Màu viền** (trắng / vàng) |
+| Loại | Khách / Hàng | **Model 3D** có dáng riêng |
+| Hạng | Thường / VIP | **Nền bong bóng** (trắng / vàng) |
 | Yêu cầu xe | Ô tô / Xe máy | **Bong bóng thoại** (icon xe) |
-| Luồng (GĐ 2) | Cao tốc / Đường quê / Đường biển | **Bong bóng thoại** (icon luồng, màu theo luồng) |
+| Luồng (GĐ 2) | Quốc lộ / Đường quê / Đường biển | **Bong bóng thoại** (icon luồng, màu theo luồng) |
 
-- Art cần: 2 icon loại (người, hộp) + 2 icon yêu cầu xe (ô tô, xe máy) + 3 icon luồng (cao tốc, đường quê, đường biển) + viền thường/VIP
+- Art cần: icon phương tiện (ô tô, xe máy) và icon luồng (quốc lộ, đường quê, đường biển)
+- Mẫu khách: dân công sở cầm cặp, nữ sinh, nam sinh, Boi phố cầm phóng lợn kiểu hoạt hình, khách đi chợ, khách du lịch. Mỗi người dùng 1 chỗ khách.
+- Mẫu hàng: thùng carton, bó rau, gà trong giỏ — mỗi món dùng 1 ô hàng; bò sữa chibi dùng 2 ô hàng.
+- Tư thế nhân viên: khách ngồi sau vai kiểu cõng; hàng ôm bằng hai tay trước người, thấp hơn mặt. Hàng cồng kềnh được giữ thấp hơn để dễ đọc dáng nhân viên từ camera trên cao.
 - Trôi trên băng chuyền 4 slot; tràn cuối = hất đơn
 - MVP+: hiển thị loại + hạng + yêu cầu xe. Luồng bật ở GĐ 2 khi có nhiều làn xuất
 

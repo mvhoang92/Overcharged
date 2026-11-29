@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960" role="img" aria-labelledby="title desc">
+  <title id="title">Bếp Xanh Bão Táp · Chuyến bánh mì đầu tiên</title>
+  <desc id="desc">Tài xế Xanh SM chờ bên thùng giao hàng mở. Trong bếp, Tí đứng cạnh chảo trứng vừa chín và hộp bánh mì đã có rau.</desc>
+  <defs>
+    <linearGradient id="road" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#435667"/><stop offset="1" stop-color="#60717b"/></linearGradient>
+    <linearGradient id="floor" x2=".6" y2="1"><stop stop-color="#f6d4a0"/><stop offset="1" stop-color="#eac08d"/></linearGradient>
+    <linearGradient id="jade" x2=".5" y2="1"><stop stop-color="#72e2be"/><stop offset="1" stop-color="#18a99b"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f4bf82"/><stop offset="1" stop-color="#e9a86c"/></linearGradient>
+    <pattern id="tiles" width="77" height="60" patternUnits="userSpaceOnUse" patternTransform="skewX(-9)">
+      <path d="M0 60V0h77" fill="none" stroke="#bd997f" stroke-width="2" opacity=".34"/>
+    </pattern>
+    <g id="egg" stroke="#56413f" stroke-linejoin="round">
+      <path d="M-38 2q-8-14 5-21 6-4 14-2 10-17 26-10 8 4 9 10 19-3 24 10 12 16-4 24-7 4-17 2-12 12-28 6-19 6-29-5-7-7 0-14z" fill="#fff9dd" stroke-width="3"/>
+      <path d="M-32 12q13 10 25 4 15 7 28-5 11 1 18-4" fill="none" stroke="#e3cca6" stroke-width="3"/>
+      <ellipse cx="3" cy="-4" rx="19" ry="16" fill="#ffb323" stroke="#ca782e" stroke-width="2.5"/>
+      <path d="M-8-8q3-7 10-7" fill="none" stroke="#ffe991" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="bread" stroke="#634233" stroke-width="3" stroke-linejoin="round">
+      <path d="M-48 7q-9-19 8-29 21-10 66-5 24 2 24 19 4 17-16 23-25 9-60 8Q-43 22-48 7z" fill="#e3974a"/>
+      <path d="M-47-1q0-19 23-23 25-6 50-3 17 2 21 12-14 0-27 6L-40 9z" fill="#ffd98a"/>
+      <path d="M-26-20l6 9m12-13 8 9m11-10 8 8" fill="none" stroke="#c77d45" stroke-linecap="round"/>
+      <path d="M-42 6q6-13 14-7 5-11 14-7 9-8 15-5 8-8 16-5 10-5 15 2l10-1-6 10-64 19z" fill="#72ad62" stroke="#527346"/>
+      <path d="M-41 12q27-8 70-20l11 2q2 9-11 14-32 11-57 12z" fill="#ffcd78"/>
+    </g>
+    <g id="wheel" stroke="#273b42">
+      <ellipse cy="3" rx="29" ry="32" fill="#37434a" stroke-width="5"/>
+      <ellipse rx="16" ry="19" fill="#b7cec5" stroke-width="4"/>
+      <ellipse rx="6" ry="8" fill="#657d7e" stroke-width="3"/>
+    </g>
+    <g id="bolt"><path d="m0-9-7 12h6l-2 8L8-3H1l4-6z" fill="#f4d578"/></g>
+  </defs>
+  <!-- The street and the open service window share a single sight line. -->
+  <path fill="url(#road)" d="M0 0h540v311H0z"/>
+  <g fill="#b0b9aa" opacity=".6"><path d="M0 41h53v5H0zm96 0h69v5H96zm110 0h69v5h-69zm110 0h69v5h-69zm110 0h69v5h-69z"/></g>
+  <path d="M0 251h540v48H0z" fill="#d8c3ad"/>
+  <path d="M0 251h540" stroke="#f5ddbd" stroke-width="9"/>
+  <path d="M0 299h540" stroke="#946e62" stroke-width="6"/>
+  <path d="M0 302h540v519H0z" fill="url(#floor)"/>
+  <path d="M0 302h540v519H0z" fill="url(#tiles)"/>
+  <g id="courier" stroke="#3b4244" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Soft directional ground shadows, then the two wheels. -->
+    <ellipse cx="276" cy="245" rx="158" ry="19" fill="#354651" stroke="none" opacity=".42"/>
+    <use href="#wheel" x="177" y="216"/><use href="#wheel" x="367" y="216"/>
+    <path d="M145 198q7-39 61-41l51 4 8 25 33 1 35-68 16 8-21 82q-6 13-24 14l-68 1-19-25-44 6z" fill="url(#jade)" stroke-width="5"/>
+    <path d="M150 195q23-16 65-16l14 10-10 8-45 8-26 3z" fill="#129487" stroke="none"/>
+    <path d="m332 125 20 8 23 65-18 6-23-50z" fill="#77d5ba" stroke-width="4"/>
+    <path d="M335 200q25-28 54-8l8 13q-28-9-47 6z" fill="#36b7a4" stroke-width="4"/>
+    <path d="M169 159q4-14 23-14l65 1q12 3 11 14l-8 7h-85z" fill="#334c50" stroke-width="4"/>
+    <ellipse cx="350" cy="127" rx="16" ry="14" fill="#f9da8a" stroke-width="4"/>
+    <path d="m348 115 8-21 9-2" fill="none" stroke-width="4"/><ellipse cx="369" cy="91" rx="10" ry="6" fill="#cbe4df" stroke-width="3"/>
+    <use href="#bolt" transform="translate(213 185) rotate(8)"/>
+    <!-- Courier: teal helmet, delivery jacket, one hand on the handlebar. -->
+    <path d="m263 147 39 8q11 5 7 17l-12 23 13 4q7 8-1 11l-24-2q-10-2-6-14l8-20-36-10z" fill="#334655" stroke-width="4"/>
+    <path d="M242 155q-2-21 10-42l21-8 19 5q13 9 14 35l-15 16z" fill="#25b7a7" stroke-width="4"/>
+    <path d="m277 119 5 19 33 3 9-6 7 4-6 12-47-1-12-14" fill="#38c8b3" stroke-width="4"/>
+    <path d="m316 140 8-5 7 4-6 12-10-1" fill="#efad80" stroke-width="3"/>
+    <path d="M248 79q0-28 29-28 34 1 36 32l-1 14q-2 18-22 23-23 4-36-16z" fill="#ffc79a" stroke-width="4"/>
+    <path d="M242 87q-3-38 32-42 35-4 43 30l7 6-4 6-67 3-6 12-6-3z" fill="url(#jade)" stroke-width="5"/>
+    <path d="M264 52q-12 10-12 25" stroke="#aef4d4" fill="none" stroke-width="6"/>
+    <path d="m302 90 6-2m-19 10q3-5 7-2m4 12q5 0 8-4" fill="none" stroke-width="3"/>
+    <!-- Open insulated trunk: interior is visible from the kitchen side. -->
+    <path d="m168 135-9-43 67-4 12 40z" fill="#9ce9c8" stroke-width="5"/>
+    <path d="m174 125-5-25 50-4 6 25z" fill="#62ba9e" stroke-width="3"/>
+    <path d="m154 133 72-7 17 17-10 32-73 6-10-30z" fill="#2eb5a0" stroke-width="5"/>
+    <path d="m154 133 72-7 13 14-75 8z" fill="#264f53" stroke="#a9f2d2" stroke-width="4"/>
+    <path d="m183 158 21-2" stroke="#e7f8c7" stroke-width="5"/>
+    <!-- A finished order shown above the driver; the unfinished one stays on the bench. -->
+    <path d="M367 74q-9-5-9-18V24q0-15 18-16h90q18 0 18 17v32q0 15-17 16h-70l-24 14 3-13z" fill="#fff9e6" stroke-width="4"/>
+    <use href="#bread" transform="translate(421 43) rotate(-9) scale(.82)"/>
+    <use href="#egg" transform="translate(424 40) rotate(-8) scale(.48 .43)"/>
+  </g>
+  <!-- Service pass and its striped awning at the edge, clear opening in front. -->
+  <g stroke="#714f44" stroke-width="4" stroke-linejoin="round">
+    <path d="M0 282h118v58H0zm322 0h218v58H322z" fill="#bd8269"/>
+    <path d="M0 274h125v32H0zm317 0h223v32H317z" fill="#f5ce96"/>
+    <path d="M134 279h168l-8 28H129z" fill="#7dbe9e" stroke="#4b7a6c"/>
+    <path d="m205 293 10-6 10 6m-10-6v12" fill="none" stroke="#fff0bf" stroke-linecap="round"/>
+    <path d="m0 310 84 0-11 40H0z" fill="#e97761"/>
+    <path d="m20 312 16 0-9 36H11zm37 0h16l-10 36H47z" fill="#ffe3b4" stroke="none"/>
+    <path d="M0 350h73" stroke="#98584d"/>
+  </g>
+  <!-- Island: carton and pan side-by-side, with room to go round either end. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="m72 505 304-3 42 67-311 12z" fill="#9c836d" opacity=".3"/>
+    <g stroke="#634e48" stroke-width="5">
+      <path d="M82 454h295v77l-8 17H91l-9-14z" fill="#ba8064"/>
+      <path d="M86 478h288v42H86z" fill="#d5976f" stroke-width="3"/>
+      <path d="M197 480v58m94-57v57m-174-45h42m59 0h32" stroke="#986b57" stroke-width="3"/>
+      <path d="M95 544v12h17v-12m235 0v12h16v-12" fill="#735a50" stroke-width="3"/>
+      <path d="m94 404 265-3 21 55-5 14-295 3-4-13z" fill="url(#wood)"/>
+      <path d="M85 458h285" fill="none" stroke="#ffdaa2" stroke-width="3"/>
+    </g>
+    <!-- Open paper lunch box with an unmistakably empty space for the egg. -->
+    <g id="carton" stroke="#42584b" stroke-width="4">
+      <path d="m107 416-6-38 67-7 15 36z" fill="#9dd4a9"/>
+      <path d="m110 382 50-5 8 22-53 7z" fill="#e2e7b8" stroke-width="2"/>
+      <path d="m100 416 79-10 16 23-9 18-77 8-12-21z" fill="#69ab83"/>
+      <path d="m101 418 77-9 11 18-78 12z" fill="#f5dcab" stroke-width="2"/>
+      <use href="#bread" transform="translate(146 422) rotate(-5) scale(.74 .61)"/>
+    </g>
+    <g id="skillet" stroke="#463d40">
+      <path d="m211 419 87-2 14 31-111 2z" fill="#64736f" stroke-width="4"/>
+      <ellipse cx="255" cy="422" rx="42" ry="23" fill="#ef8f49" stroke-width="4"/>
+      <path d="m291 422 63 14q10 4 7 11-2 6-12 4l-65-20z" fill="#884f3f" stroke-width="4"/>
+      <ellipse cx="350" cy="442" rx="4" ry="3" fill="#e6bd87" stroke="none"/>
+      <ellipse cx="252" cy="415" rx="52" ry="32" fill="#384450" stroke-width="5"/>
+      <ellipse cx="252" cy="411" rx="51" ry="29" fill="#52616b" stroke="#ffda80" stroke-width="4"/>
+      <use id="cooked-egg" href="#egg" transform="translate(252 412) scale(.94 .80)"/>
+    </g>
+    <g id="steam"><path d="M237 378q-10-9 0-18t1-16m21 30q12-9 1-18t1-19" stroke="#fff7e7" stroke-width="5" fill="none"/>
+    <path d="m303 373 3 7 6 2-6 3-3 8-3-8-6-3 6-2z" fill="#fff5b9"/></g>
+  </g>
+  <!-- Chef turned three-quarters toward the pan. -->
+  <g id="cook"><ellipse cx="287" cy="664" rx="44" ry="13" fill="#9f826c" opacity=".4"/>
+  <g stroke="#433b40" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m259 620 18 1-1 32-9 9-17-3q-8-5 2-13zm29 1 20-3 4 30q13 10 4 15l-20 1-7-8z" fill="#435467"/>
+    <path d="M250 651q12 3 26-2l-1 11q-17 10-29 0zM295 651q15 2 20-2 13 8 7 13-16 9-28-1z" fill="#384554"/>
+    <path d="M260 558q21-13 40-2 15 10 18 41l-8 31q-26 11-54-1l-7-28z" fill="#3989ac"/>
+    <path d="m266 560 6 19 17-1 7-21 7 4-8 23 6 38q-19 9-43 0l7-42-6-17z" fill="#fff3d9"/>
+    <path d="M269 598q10 5 20-1l-1 11q-11 8-19-1z" fill="#9fceb9" stroke-width="2"/>
+    <path d="m257 564-10 7-7 18-14-7-6 9 18 17q9 7 15-2l13-24" fill="#438eb1"/>
+    <path d="m229 584-6-9q-3-6-7-1l1 5-8-2q-7 2-2 9l11 9q9 3 13-5z" fill="#ffc59a"/>
+    <path d="m300 565 10 6 13 29q4 8-3 14-8 4-14-4l-11-25" fill="#4695b7"/>
+    <ellipse cx="316" cy="611" rx="10" ry="12" fill="#ffc59a"/>
+    <path d="M236 521q-2-31 31-40 35-9 54 15 20 27 4 54-13 25-50 24-32-2-39-30z" fill="#ffc89d"/>
+    <path d="M239 538q-12-12-8-37 3-24 28-32 38-11 59 9 18 14 15 38l-8 26-10-4-4-21-10-13-2 10-12-8-7-11q-9 15-24 16l3-10-18 12z" fill="#413d46"/>
+    <path d="M242 495q18-15 35-18" fill="none" stroke="#68606a" stroke-width="4"/>
+    <path d="m238 504 7-11q33-15 65-1l1 9q-37-14-73 3z" fill="#f5ba55" stroke-width="3"/>
+    <path d="m308 495 12-6 7 15-9 4-7-8" fill="#eca947" stroke-width="3"/>
+    <ellipse cx="318" cy="541" rx="8" ry="10" fill="#f4b68f" stroke-width="3"/>
+    <ellipse cx="246" cy="532" rx="4" ry="6" fill="#453841" stroke="none"/>
+    <ellipse cx="272" cy="530" rx="6" ry="8" fill="#453841" stroke="none"/>
+    <circle cx="271" cy="527" r="2.2" fill="#fff9e3" stroke="none"/>
+    <path d="m242 521 7-3m17 0 9-1m-21 31q5 4 10-2" fill="none" stroke-width="3"/>
+    <ellipse cx="280" cy="543" rx="7" ry="3" fill="#e99687" stroke="none"/>
+  </g>
+  </g>
+  <!-- Bottom edge frames the floor; the control dock is outside the kitchen. -->
+  <g stroke="#695246" stroke-width="4" stroke-linejoin="round">
+    <path d="M0 754h72v63H0zm443 0h97v63h-97z" fill="#bf936f"/>
+    <path d="M0 744h81l-3 18H0zm438 0h102v18H436z" fill="#f6c58a"/>
+    <path d="m475 740 5 14h23l6-15" fill="#cd8266"/>
+    <path d="M491 740q-17-3-19-18 15-4 20 13-4-18 7-25 9 12-1 25 10-12 22-10-2 13-19 15z" fill="#80b87c"/>
+  </g>
+  <path d="M0 812h540v148H0z" fill="#213c3d"/>
+  <path d="M0 816h540" stroke="#648779" stroke-width="4"/>
+  <circle cx="87" cy="886" r="48" fill="#284849" stroke="#65877b" stroke-width="3"/>
+  <circle cx="87" cy="890" r="27" fill="#1a3538"/>
+  <circle cx="87" cy="884" r="26" fill="#86ac9e" stroke="#b6ccaf" stroke-width="3"/>
+  <circle cx="448" cy="890" r="48" fill="#162e32"/>
+  <circle cx="448" cy="883" r="46" fill="#ffdb8e" stroke="#6a5648" stroke-width="4"/>
+  <path d="M415 875q8-29 35-30" fill="none" stroke="#fff1c6" stroke-width="4" stroke-linecap="round"/>
+  <path d="m436 898-11-16q-3-6 2-8 4-2 8 3l4 6-1-19q0-5 4-5t5 5l1 12 1-15q1-5 5-4 4 1 3 6l-1 14 3-10q2-5 5-3 4 1 2 7l-3 12 3-4q4-4 7-1 3 3-1 8l-10 16q-13 11-26-4z" fill="#4c524a"/>
+</svg>

@@ -1,0 +1,141 @@
+{
+  "textureScale": 4,
+  "tileSize": 56,
+  "sprites": {
+    "counter": {
+      "file": "counter.png",
+      "logicalWidth": 56,
+      "logicalHeight": 56,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "board": {
+      "file": "board.png",
+      "logicalWidth": 56,
+      "logicalHeight": 56,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "board_idle": {
+      "file": "board_idle.png",
+      "logicalWidth": 56,
+      "logicalHeight": 56,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cha_cut": {
+      "file": "cha_cut.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cha_raw": {
+      "file": "cha_raw.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "egg_raw": {
+      "file": "egg_raw.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "egg_cook": {
+      "file": "egg_cook.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "stove": {
+      "file": "stove.png",
+      "logicalWidth": 56,
+      "logicalHeight": 56,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "pan_empty": {
+      "file": "pan_empty.png",
+      "logicalWidth": 52,
+      "logicalHeight": 52,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "pan_cooking": {
+      "file": "pan_cooking.png",
+      "logicalWidth": 52,
+      "logicalHeight": 52,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "pan_ready": {
+      "file": "pan_ready.png",
+      "logicalWidth": 52,
+      "logicalHeight": 52,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "pan_burnt": {
+      "file": "pan_burnt.png",
+      "logicalWidth": 52,
+      "logicalHeight": 52,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bm_egg": {
+      "file": "bm_egg.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bm_cha": {
+      "file": "bm_cha.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bm_mix": {
+      "file": "bm_mix.png",
+      "logicalWidth": 40,
+      "logicalHeight": 40,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  }
+}

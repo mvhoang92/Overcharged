@@ -26,6 +26,8 @@ npm test         # unit tests
 npm run build    # production build
 ```
 
+Mở `/map1.html` trên dev server để chơi thử **Trạm Quận 1 · Ca sáng** theo bố cục màn dọc. Với điện thoại cùng Wi‑Fi, dùng địa chỉ `Network` mà Vite in ra và thêm `/map1.html`.
+
 ## Chơi online
 
 **https://overcharged-hoang-c3b5.vercel.app**

@@ -337,7 +337,7 @@ export class Game {
         f.entity.position.z + f.vz * dtSec,
       );
       const t = Math.min(f.traveled / CONFIG.throwRange, 1);
-      f.entity.mesh.position.y = 0.5 + Math.sin(t * Math.PI) * 0.8;
+      f.entity.group.position.y = Math.sin(t * Math.PI) * 0.8;
 
       const target = nearestWithin(
         f.entity.position,
@@ -356,7 +356,7 @@ export class Game {
         continue;
       }
       if (f.traveled >= CONFIG.throwRange) {
-        f.entity.mesh.position.y = 0.5;
+        f.entity.group.position.y = 0;
         this.conveyor.putBack(f.entity.data);
         this.flying.splice(this.flying.indexOf(f), 1);
       }

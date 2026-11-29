@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#213c3d"><title>Bếp Xanh · Quán Bánh Mì Sáng</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#192e32;color:#fff;font:1rem system-ui;display:grid;place-items:center;min-height:100svh}
+    main{width:min(100%,56.25svh,540px);position:relative;touch-action:none;user-select:none}
+    main>svg{display:block;width:100%;height:auto}
+    button{background:transparent;color:transparent;border:none;cursor:pointer;position:absolute;touch-action:none}
+    button:focus-visible{outline:3px solid #ffe8a2;border-radius:1em}
+    #stick{left:3%;bottom:1%;width:26%;height:14%;border-radius:50%}
+    #hand{right:2%;bottom:1%;width:28%;height:14%;border-radius:50%}
+    #target{border-radius:50%}
+    #halo{fill:none;stroke:#fff3ad;stroke-width:5;stroke-dasharray:9 7;pointer-events:none;animation:pulse 1.2s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.45}}
+    #courier.leaving{animation:leave 1s ease-in forwards}@keyframes leave{20%{transform:translateX(-8px)}100%{transform:translateX(620px)}}
+    @media(prefers-reduced-motion:reduce){#halo,#courier.leaving{animation:none}}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  </style>
+</head><body><main id="kitchen">
+  <button id="target" type="button" aria-label="Múc trứng"></button>
+  <button id="stick" type="button" aria-label="Di chuyển"></button>
+  <button id="hand" type="button" aria-label="Cầm hoặc đặt"></button>
+  <span class="sr" id="announcement" aria-live="polite"></span>
+</main><script type="module" src="/src/kitchen/firstDelivery.js"></script></body></html>

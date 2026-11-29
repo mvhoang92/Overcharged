@@ -15,7 +15,7 @@ export class InputSystem {
         this.joystick = new Joystick(uiRoot);
         this.pickBtn = new TouchButton(uiRoot, 'CẦM', 28, 28, 96, 18);
         this.actionBtn = new TouchButton(uiRoot, 'CỌ', 136, 52, 72, 16);
-        this.dashBtn = new TouchButton(uiRoot, 'DASH', 52, 140, 56, 12);
+        this.dashBtn = new TouchButton(uiRoot, 'LƯỚT', 52, 140, 56, 12);
         window.addEventListener('keydown', (e) => this.keys.add(e.code));
         window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     }
