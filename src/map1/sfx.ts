@@ -364,7 +364,7 @@ export function createSfxPlayer(options: SfxPlayerOptions = {}): SfxPlayer {
         syncMasterGain();
         noiseBuffer = buildNoiseBuffer(ctx);
       }
-      if (ctx.state === 'suspended' && ctx.resume) {
+      if (ctx.state !== 'running' && ctx.state !== 'closed' && ctx.resume) {
         const result = ctx.resume();
         if (result && typeof result.catch === 'function') {
           result.catch(() => {});
@@ -380,7 +380,7 @@ export function createSfxPlayer(options: SfxPlayerOptions = {}): SfxPlayer {
   function play(event: SfxEvent): void {
     if (muted || !unlocked || !ctx || !master) return;
     try {
-      if (ctx.state === 'suspended' && ctx.resume) {
+      if (ctx.state !== 'running' && ctx.state !== 'closed' && ctx.resume) {
         const result = ctx.resume();
         if (result && typeof result.catch === 'function') {
           result.catch(() => {});

@@ -371,6 +371,10 @@ function buildGame() {
     if (running) requestAnimationFrame(frame);
   }
 
+  // Re-resume audio from real gestures / when returning to the tab (iOS suspends or interrupts it).
+  document.addEventListener('pointerdown', () => { if (sfx.isUnlocked()) sfx.unlock(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sfx.isUnlocked()) sfx.unlock(); });
+
   start.addEventListener('click', () => {
     sfx.unlock();
     removeMissing(orderViews, new Set());
