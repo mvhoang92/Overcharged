@@ -5,6 +5,7 @@ import { capacity, MAP1, Map1Session } from './Map1Session.ts';
 import { bindControls } from './controls.js';
 import { poseCharacter } from './characterMotion.ts';
 import { createMotionDriver } from './motionDriver.ts';
+import { createOverchargeTracker, createOverchargeVisuals } from './overchargeFx.ts';
 import { coatVehicle } from './vehicleMud.js';
 
 const labels = { exit: 'XUẤT BẾN', charge: 'SẠC V-GREEN', wash: 'RỬA XE', intake: 'NHẬP XE', belt: 'BĂNG CHUYỀN' };
@@ -74,6 +75,11 @@ function buildGame() {
   let staffPoseId;
   const motionDriver = createMotionDriver();
   let motion = motionDriver.step(game, 0);
+  const overchargeTracker = createOverchargeTracker();
+  const overchargeVisuals = createOverchargeVisuals(arena.scene);
+  let overchargeFx = overchargeTracker.step(game, { running, reducedMotion: reducedMotion.matches });
+  const chargeBeacon = stations.charge.userData.beacon;
+  chargeBeacon.material = chargeBeacon.material.clone();
   const handoff = new THREE.Vector3();
 
   function placeMarker(element, x, y, z) {
@@ -214,12 +220,20 @@ function buildGame() {
     const time = loaded ? Math.ceil(Math.min(...vehicle.orders.map(order => order.deadline)) - game.elapsed) : 0;
     const used = loaded ? vehicle.orders.reduce((total, order) => total + order.slots, 0) : 0;
     const { dirt, battery, isOvercharged } = vehicle.model;
+    const vehicleFx = departure ? undefined : overchargeFx.vehicles.get(vehicle.id);
+    const warning = vehicleFx?.phase === 'warning';
+    overchargeVisuals.updateVehicle(vehicle.id, x, height, z, vehicleFx, game.elapsed, reducedMotion.matches);
     if (view.mesh.userData.coat) view.mesh.userData.coat.amount.value = dirt / 100;
     view.battery.style.display = battery <= 20 ? 'inline-block' : 'none';
     view.tag.title = `Bùn ${dirt}% · Pin ${Math.floor(battery)}%`;
     setText(view.text, loaded ? `${used}/${capacity(vehicle.type, vehicle.orders[0].kind)}${boarded ? '' : ` · ${Math.max(0, time)}s`}`
-      : isOvercharged ? 'QUÁ SẠC' : dirt ? `Bùn ${dirt}%` : `Pin ${Math.min(100, Math.floor(battery + 1e-6))}%`);
+      : isOvercharged ? 'QUÁ SẠC'
+        : warning ? `Pin 100% · ${vehicleFx.graceSecondsLeft}s!`
+          : dirt ? `Bùn ${dirt}%`
+            : `Pin ${Math.min(100, Math.floor(battery + 1e-6))}%`);
+    view.tag.classList.toggle('warning', warning);
     view.tag.classList.toggle('urgent', isOvercharged || (loaded && time < 10));
+    view.tag.classList.toggle('overcharged', isOvercharged);
     placeMarker(view.tag, x + (boarded ? .79 : .36), height + (loaded ? 1.25 : 1.13), z);
   }
 
@@ -233,6 +247,11 @@ function buildGame() {
   }
 
   function draw() {
+    overchargeFx = overchargeTracker.step(game, { running, reducedMotion: reducedMotion.matches });
+    arena.camera.position.set(overchargeFx.shake.x, 16 + overchargeFx.shake.y, 10 + overchargeFx.shake.z);
+    arena.camera.lookAt(overchargeFx.shake.x, 0, overchargeFx.shake.z);
+    arena.camera.updateMatrixWorld();
+    for (const { element, anchor } of stationMarkers) placeMarker(element, anchor.x, anchor.y, anchor.z);
     drawStaff();
     const washing = !reducedMotion.matches && motion.scrub > 0;
     stations.wash.userData.foam.forEach((bubble, i) => {
@@ -243,8 +262,28 @@ function buildGame() {
       bubble.position.set(Math.cos(a) * (.42 + t * .30), .42 + t * .83, Math.sin(a) * .59);
       bubble.scale.setScalar(.045 + .05 * (1 - t));
     });
-    const charging = game.vehicles.some(v => v.station === 'charger' && v.model.battery < 100);
-    stations.charge.userData.beacon.position.y = 1.32 + (charging && !reducedMotion.matches ? .08 * Math.sin(game.elapsed * 6) : 0);
+    const phase = overchargeFx.chargerPhase;
+    if (phase === 'overcharged') {
+      chargeBeacon.material.color.setHex(0xff382e);
+      chargeBeacon.material.emissive.setHex(0xff2211);
+      chargeBeacon.material.emissiveIntensity = reducedMotion.matches ? .9 : .55 + .85 * (.5 + .5 * Math.sin(game.elapsed * 24));
+      chargeBeacon.position.y = 1.32 + (reducedMotion.matches ? 0 : .11 * Math.sin(game.elapsed * 24));
+    } else if (phase === 'warning') {
+      chargeBeacon.material.color.setHex(0xff9a1f);
+      chargeBeacon.material.emissive.setHex(0xff7a00);
+      chargeBeacon.material.emissiveIntensity = reducedMotion.matches ? .6 : .35 + .55 * (.5 + .5 * Math.sin(game.elapsed * 14));
+      chargeBeacon.position.y = 1.32 + (reducedMotion.matches ? 0 : .09 * Math.sin(game.elapsed * 14));
+    } else if (phase === 'charging') {
+      chargeBeacon.material.color.setHex(0xffc54e);
+      chargeBeacon.material.emissive.setHex(0xffc54e);
+      chargeBeacon.material.emissiveIntensity = .22;
+      chargeBeacon.position.y = 1.32 + (reducedMotion.matches ? 0 : .08 * Math.sin(game.elapsed * 6));
+    } else {
+      chargeBeacon.material.color.setHex(0xffc54e);
+      chargeBeacon.material.emissive.setHex(0x000000);
+      chargeBeacon.material.emissiveIntensity = 0;
+      chargeBeacon.position.y = 1.32;
+    }
     const orderIds = new Set();
     const drawActive = (order, state, height) => {
       orderIds.add(order.id);
@@ -265,6 +304,7 @@ function buildGame() {
       drawVehicle(departure.vehicle, departure);
     }
     removeMissing(vehicleViews, vehicleIds);
+    overchargeVisuals.prune(vehicleIds);
     const seconds = Math.ceil(game.timeLeft);
     setText(clock, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
     setText(score, `${Math.floor(game.score.score)} điểm`);
@@ -314,8 +354,10 @@ function buildGame() {
   start.addEventListener('click', () => {
     removeMissing(orderViews, new Set());
     removeMissing(vehicleViews, new Set());
+    overchargeVisuals.prune(new Set());
     game = new Map1Session();
     motionDriver.reset();
+    overchargeTracker.reset();
     motion = motionDriver.step(game, 0);
     running = true;
     lastFrame = undefined;
@@ -363,6 +405,8 @@ function buildGame() {
             position: { x: v.position.x, z: v.position.z },
             dirt: v.model.dirt,
             battery: v.model.battery,
+            overchargeTimer: v.model.overchargeTimer,
+            isOvercharged: v.model.isOvercharged,
             state: v.model.state,
             canExport: v.model.canExport,
             orders: v.orders.map(o => ({

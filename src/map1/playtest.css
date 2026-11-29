@@ -34,6 +34,10 @@ h1 { font-size: 1.2rem; }
 .loaded { display: flex; align-items: center; gap: 3px; background: #14654f; }
 .loaded.cargo { background: #503c68; }
 .urgent { border-color: #fc625e; }
+.vehicle.warning { background: #6b4511eb; border-color: #ffb347; color: #fff4d6; }
+.vehicle.overcharged { background: #8c1e1deb; border-color: #ff6e6a; color: #fff1ef; animation: overcharge-pulse .42s ease-in-out infinite alternate; }
+@keyframes overcharge-pulse { from { transform: translate(-50%, -100%) scale(1); } to { transform: translate(-50%, -100%) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .vehicle.overcharged { animation: none; } }
 .screen { position: absolute; inset: 0; display: grid; place-items: center; background: #10201fbd; padding: 18px; text-align: center; }
 .screen[hidden] { display: none; }
 .staff-choice { display: flex; gap: .6rem; align-items: center; justify-content: center; margin: 12px 0; font-size: .8rem; }
