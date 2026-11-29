@@ -1,6 +1,109 @@
 import * as THREE from 'three';
 import { poseCharacter } from '../../src/map1/characterMotion.ts';
-import { entries, person, playtestVehicle, cylinder, staffKeys, customerKeys, cargoSlots, populateArena, positionOverlay, staffPose, stage } from '../../src/map1/sceneModels.js';
+import {
+  animateCargo, entries, person, playtestVehicle, cylinder,
+  staffKeys, customerKeys, cargoSlots, populateArena, positionOverlay, staffPose, stage,
+} from '../../src/map1/sceneModels.js';
+
+const smoothstep = x => {
+  const clamped = Math.min(1, Math.max(0, x));
+  return clamped * clamped * (3 - 2 * clamped);
+};
+
+function projectedBounds(object, camera) {
+  const box = new THREE.Box3().setFromObject(object);
+  const point = new THREE.Vector3();
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        point.set(x, y, z).project(camera);
+        minX = Math.min(minX, point.x);
+        maxX = Math.max(maxX, point.x);
+        minY = Math.min(minY, point.y);
+        maxY = Math.max(maxY, point.y);
+        minZ = Math.min(minZ, point.z);
+        maxZ = Math.max(maxZ, point.z);
+      }
+    }
+  }
+  return { minX, maxX, minY, maxY, minZ, maxZ };
+}
+
+function boxGap(a, b) {
+  const dx = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x);
+  const dy = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y);
+  const dz = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z);
+  return Math.hypot(dx, dy, dz);
+}
+
+function measureRig(rig, camera, scene) {
+  if (!rig?.userData?.rig) return null;
+  scene.updateMatrixWorld(true);
+  camera.updateMatrixWorld(true);
+  const rigData = rig.userData.rig;
+  const worldPos = new THREE.Vector3();
+
+  const feet = rigData.limbs.map(limb => {
+    const footBox = new THREE.Box3().setFromObject(limb.ankle);
+    limb.ankle.getWorldPosition(worldPos);
+    return {
+      side: limb.side,
+      minY: footBox.min.y,
+      maxY: footBox.max.y,
+      worldY: worldPos.y,
+      hipX: limb.hip.rotation.x,
+      kneeX: limb.knee.rotation.x,
+      ankleX: limb.ankle.rotation.x,
+    };
+  });
+
+  const load = rigData.socket.children[0] ?? null;
+  let hands = null;
+  let faceVisibility = null;
+
+  if (load) {
+    const loadBox = new THREE.Box3().setFromObject(load);
+    hands = rigData.limbs.map(limb => {
+      const handObj = limb.wrist.children[0] ?? limb.wrist;
+      const handBox = new THREE.Box3().setFromObject(handObj);
+      return {
+        side: limb.side,
+        gap: boxGap(handBox, loadBox),
+      };
+    });
+
+    if (load.userData?.rig?.head) {
+      const staffFaceWorld = rigData.head.localToWorld(new THREE.Vector3(0, 0, .20));
+      const staffHeadCenter = rigData.head.getWorldPosition(new THREE.Vector3());
+      const guestHeadCenter = load.userData.rig.head.getWorldPosition(new THREE.Vector3());
+      const staffFaceNdc = staffFaceWorld.clone().project(camera);
+      const staffHeadNdc = staffHeadCenter.clone().project(camera);
+      const guestHeadNdc = guestHeadCenter.clone().project(camera);
+      const staffBounds = projectedBounds(rigData.head, camera);
+      const guestBounds = projectedBounds(load.userData.rig.head, camera);
+      const screenOverlap = staffBounds.minX <= guestBounds.maxX && guestBounds.minX <= staffBounds.maxX
+        && staffBounds.minY <= guestBounds.maxY && guestBounds.minY <= staffBounds.maxY;
+      const guestCloserThanFace = guestHeadNdc.z < staffFaceNdc.z;
+      faceVisibility = {
+        staffFaceZ: staffFaceNdc.z,
+        staffHeadZ: staffHeadNdc.z,
+        guestHeadZ: guestHeadNdc.z,
+        guestCloserThanFace,
+        screenOverlap,
+        isBlocked: guestCloserThanFace && screenOverlap,
+      };
+    }
+  }
+
+  return {
+    feet,
+    maxFootFloorGap: Math.max(...feet.map(f => Math.abs(f.minY))),
+    hands,
+    maxHandLoadGap: hands ? Math.max(...hands.map(h => h.gap)) : null,
+    faceVisibility,
+  };
+}
 
 function bindDepartureDemo(arena, selectedOrder) {
   const vehicleSelect = document.querySelector('#departure-vehicle');
@@ -117,6 +220,7 @@ function init() {
   const cargoBubble = arenaHost.querySelector('[data-anchor="parcel"]');
   const orderModels = new Map();
   const selectedOrder = { passenger: 'customer', cargo: 'vegetables' };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function showOrder(slot, key) {
     if (!orderModels.has(key)) orderModels.set(key, entries[key][2]());
@@ -156,11 +260,14 @@ function init() {
   const buttons = new Map();
   const models = new Map();
   const staffSceneModels = new Map();
-  const poseButtons = [...document.querySelectorAll('[data-carry-pose]')];
+  const carryButtons = [...document.querySelectorAll('[data-carry-state]')];
+  const motionButtons = [...document.querySelectorAll('[data-motion]')];
   let activeStaff = 'ti';
   let carryMode = 'empty';
+  let viewingStaff = true;
+  let activeMotion = 'idle';
   let motionFrame = 0;
-  const motionButton = document.querySelector('#motion-demo');
+  let lastMotionState = { mode: 'empty', heavy: false, time: 0, phase: 0, stride: 0, dash: 0, scrub: 0, crouch: 0 };
 
   function getStaffPose(cache) {
     const orderKey = selectedOrder[carryMode];
@@ -169,14 +276,65 @@ function init() {
     return cache.get(key);
   }
 
+  function updateMotionButtons() {
+    for (const button of motionButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.motion === activeMotion));
+    }
+  }
+
+  function updateCarryButtons() {
+    const stateKey = !viewingStaff ? '' : carryMode === 'cargo' ? selectedOrder.cargo : carryMode;
+    for (const button of carryButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.carryState === stateKey));
+    }
+  }
+
+  function applyPoseToBoth(state, reach = 0, animTime = 0) {
+    lastMotionState = { ...state };
+    const rigs = viewingStaff ? [turntable.children[0], staffSlot.children[0]] : [staffSlot.children[0]];
+    for (const rig of rigs) {
+      if (!rig) continue;
+      poseCharacter(rig, state);
+      const mount = rig.userData.rig?.socket;
+      const load = mount?.children[0];
+      if (load) {
+        if (reach > 0) {
+          const point = new THREE.Vector3(0, 0, carryMode === 'cargo' ? .59 : -.59);
+          mount.worldToLocal(rig.localToWorld(point));
+          load.position.copy(point).multiplyScalar(reach);
+        } else {
+          load.position.set(0, 0, 0);
+        }
+        poseCharacter(load, { seated: 1 - reach, phase: state.phase ?? 0, stride: state.stride ?? 0 });
+        if (carryMode === 'cargo' && !reducedMotion.matches) animateCargo(load, animTime);
+      }
+    }
+    if (viewingStaff) viewer.render();
+    arena.render();
+  }
+
+  function idlePoseState() {
+    return {
+      mode: carryMode,
+      heavy: carryMode === 'cargo' && selectedOrder.cargo === 'cow',
+      time: 0,
+      phase: 0,
+      stride: 0,
+      dash: 0,
+      scrub: 0,
+      crouch: 0,
+    };
+  }
+
   function select(key) {
     cancelAnimationFrame(motionFrame);
+    activeMotion = 'idle';
     const [title, description, model] = entries[key];
     const isCargo = Object.hasOwn(cargoSlots, key);
     const isStaff = staffKeys.includes(key);
+    viewingStaff = isStaff;
     if (isStaff) activeStaff = key;
     else carryMode = 'empty';
-    motionButton.disabled = !isStaff;
     if (customerKeys.includes(key)) showOrder(guestSlot, key);
     if (isCargo) showOrder(cargoSlot, key);
 
@@ -187,72 +345,136 @@ function init() {
     cargoBadge.hidden = cargoBubble.hidden || cargoSlots[selectedOrder.cargo] === 1;
     staffSlot.clear();
     staffSlot.add(getStaffPose(staffSceneModels));
-    arena.render();
 
     turntable.clear();
     turntable.rotation.y = 0;
     turntable.scale.setScalar(1);
     if (isStaff) {
       turntable.add(getStaffPose(models));
-      for (const rig of [turntable.children[0], staffSlot.children[0]]) {
-        poseCharacter(rig, { mode: carryMode, heavy: selectedOrder[carryMode] === 'cow' });
-        const load = rig.userData.rig?.socket.children[0];
-        if (load) {
-          load.position.set(0, 0, 0);
-          poseCharacter(load, { seated: true });
-        }
-      }
-      arena.render();
     } else {
       if (!models.has(key)) models.set(key, model());
       turntable.add(models.get(key));
     }
+    applyPoseToBoth(idlePoseState(), 0, 0);
+
     name.textContent = title;
     const carriedName = entries[selectedOrder[carryMode]]?.[0]?.toLowerCase();
     detail.textContent = carryMode === 'passenger'
       ? `Cõng ${carriedName}: khách ngồi sau vai, nhân viên đỡ bằng hai tay.`
       : carryMode === 'cargo' ? `Bê ${carriedName}: hai tay ôm phía trước, thấp hơn mặt.` : description;
     for (const [itemKey, button] of buttons) button.setAttribute('aria-pressed', String(itemKey === key));
-    for (const button of poseButtons) button.setAttribute('aria-pressed', String(button.dataset.carryPose === carryMode));
+    updateCarryButtons();
+    updateMotionButtons();
     viewer.render();
   }
 
-  motionButton.addEventListener('click', () => {
+  function computeMotion(motionKey, t, carrying, heavy) {
+    switch (motionKey) {
+      case 'run': {
+        const stride = Math.min(1, t * 6);
+        const phase = t * (heavy ? 19 : 14);
+        return {
+          state: { mode: carryMode, heavy, time: t, phase, stride, dash: 0, crouch: 0, scrub: 0 },
+          reach: 0,
+          done: false,
+        };
+      }
+      case 'dash': {
+        const dash = Math.sin(Math.min(1, t / .72) * Math.PI);
+        const stride = .45 * dash;
+        return {
+          state: { mode: carryMode, heavy, time: t, phase: 1.1, stride, dash, crouch: 0, scrub: 0 },
+          reach: 0,
+          done: t >= .9,
+        };
+      }
+      case 'pickup': {
+        const reach = t < .45 ? smoothstep(t / .45)
+          : t < .85 ? 1
+          : t < 1.45 ? 1 - smoothstep((t - .85) / .6) : 0;
+        return {
+          state: { mode: carryMode, heavy, time: t, phase: 0, stride: 0, dash: 0, crouch: reach, scrub: 0 },
+          reach: carrying ? reach : 0,
+          done: t >= 1.7,
+        };
+      }
+      case 'scrub': {
+        const env = t < .15 ? smoothstep(t / .15) : t > 1.15 ? 1 - smoothstep((t - 1.15) / .25) : 1;
+        const scrub = env * (.55 + .43 * Math.sin(t * 18));
+        return {
+          state: { mode: 'empty', heavy: false, time: t, phase: 0, stride: 0, dash: 0, crouch: 0, scrub },
+          reach: 0,
+          done: t >= 1.4,
+        };
+      }
+      default: {
+        const stride = Math.min(1, Math.max(0, (t - .55) * 5), Math.max(0, (2.55 - t) * 5));
+        const reach = carrying
+          ? Math.max(0, 1 - t / .55, t < 3.25 ? Math.min(1, (t - 2.65) / .5) : Math.max(0, 1 - (t - 3.25) / .45))
+          : 0;
+        const scrub = !carrying && t > 2.65 && t < 3.6
+          ? (t > 3.35 ? 1 - smoothstep((t - 3.35) / .25) : 1) * (.55 + .43 * Math.sin(t * 18))
+          : 0;
+        const dash = Math.max(0, 1 - Math.abs(t - 2) * 5);
+        return {
+          state: { mode: carryMode, heavy, time: t, phase: t * (heavy ? 19 : 14), stride, crouch: reach, dash, scrub },
+          reach,
+          done: t >= 3.8,
+        };
+      }
+    }
+  }
+
+  function playMotion(motionKey) {
+    if (!viewingStaff) select(activeStaff);
+    if (motionKey === 'scrub' && carryMode !== 'empty') {
+      carryMode = 'empty';
+      select(activeStaff);
+    }
     cancelAnimationFrame(motionFrame);
+    if (motionKey === 'idle') {
+      activeMotion = 'idle';
+      updateMotionButtons();
+      applyPoseToBoth(idlePoseState(), 0, 0);
+      return;
+    }
+    activeMotion = motionKey;
+    updateMotionButtons();
     const start = performance.now();
     const carrying = carryMode !== 'empty';
-    const heavy = selectedOrder[carryMode] === 'cow';
+    const heavy = carryMode === 'cargo' && selectedOrder.cargo === 'cow';
     function animate(now) {
       const t = (now - start) / 1000;
-      const stride = Math.min(1, Math.max(0, (t - .55) * 5), Math.max(0, (2.55 - t) * 5));
-      const reach = carrying ? Math.max(0, 1 - t / .55, Math.min(1, (t - 2.65) / .6)) : 0;
-      const state = { mode: carryMode, heavy, time: t, phase: t * (heavy ? 19 : 14), stride,
-        crouch: reach, dash: Math.max(0, 1 - Math.abs(t - 2) * 5),
-        scrub: !carrying && t > 2.65 ? .55 + .43 * Math.sin(t * 18) : 0 };
-      for (const rig of [turntable.children[0], staffSlot.children[0]]) {
-        poseCharacter(rig, state);
-        const mount = rig.userData.rig.socket;
-        const load = mount.children[0];
-        if (load) {
-          const point = new THREE.Vector3(0, 0, carryMode === 'cargo' ? .59 : -.59);
-          mount.worldToLocal(rig.localToWorld(point));
-          load.position.copy(point).multiplyScalar(reach);
-          poseCharacter(load, { seated: 1 - reach, phase: state.phase, stride });
-        }
+      const { state, reach, done } = computeMotion(motionKey, t, carrying, heavy);
+      if (done) {
+        playMotion('idle');
+        return;
       }
-      viewer.render();
-      arena.render();
-      if (t < 3.7) motionFrame = requestAnimationFrame(animate);
+      applyPoseToBoth(state, reach, t);
+      motionFrame = requestAnimationFrame(animate);
     }
     motionFrame = requestAnimationFrame(animate);
-  });
+  }
 
-  for (const button of poseButtons) {
+  for (const button of carryButtons) {
     button.addEventListener('click', () => {
-      carryMode = button.dataset.carryPose;
+      const stateKey = button.dataset.carryState;
+      if (stateKey === 'empty') {
+        carryMode = 'empty';
+      } else if (stateKey === 'passenger') {
+        carryMode = 'passenger';
+      } else {
+        carryMode = 'cargo';
+        showOrder(cargoSlot, stateKey);
+      }
       select(activeStaff);
     });
   }
+
+  for (const button of motionButtons) {
+    button.addEventListener('click', () => playMotion(button.dataset.motion));
+  }
+
   for (const [title, keys] of [
     ['Nhân viên', staffKeys],
     ['Tài xế NPC', ['driver']],
@@ -294,6 +516,27 @@ function init() {
     rotate((event.clientX - lastX) * .018);
     lastX = event.clientX;
   });
+
+  window.__preview = {
+    getState: () => ({
+      activeStaff,
+      carryMode,
+      selectedOrder: { ...selectedOrder },
+      activeMotion,
+      viewingStaff,
+      motionState: { ...lastMotionState },
+    }),
+    setCarryState: (stateKey) => {
+      document.querySelector(`[data-carry-state="${stateKey}"]`)?.click();
+    },
+    playMotion: (motionKey) => {
+      document.querySelector(`[data-motion="${motionKey}"]`)?.click();
+    },
+    measure: () => ({
+      viewer: viewingStaff ? measureRig(turntable.children[0], viewer.camera, viewer.scene) : null,
+      arena: measureRig(staffSlot.children[0], arena.camera, arena.scene),
+    }),
+  };
 }
 
 if (document.querySelector('#choices')) {

@@ -76,7 +76,8 @@
     .choice-row button { border: 1px solid var(--border); border-radius: 9px; background: #192c26; padding: 7px 10px; min-height: 36px; font-size: .78rem; }
     .choice-row button[aria-pressed="true"] { background: var(--mint); border-color: var(--mint); color: #183221; font-weight: 700; }
     .pose-controls { margin-top: 10px; }
-    .pose-controls button { min-height: 40px; }
+    .motion-controls { margin-top: 7px; }
+    .pose-controls button, .motion-controls button { min-height: 40px; }
     #error { grid-column: 1 / -1; padding: 12px; background: #44291f; border-radius: 10px; }
     .concept-review { margin-top:24px; padding:16px; border:1px solid var(--border); border-radius:16px; }
     .concept-review a {color:var(--mint)}
@@ -156,11 +157,19 @@
             <p id="entity-detail">Tóc nhọn, áo xanh nước biển và đai dụng cụ.</p>
           </div>
         </div>
-        <div class="choice-row pose-controls" role="group" aria-label="Tư thế nhân viên">
-          <button type="button" data-carry-pose="empty" aria-pressed="true">Tay không</button>
-          <button type="button" data-carry-pose="passenger" aria-pressed="false">Cõng khách</button>
-          <button type="button" data-carry-pose="cargo" aria-pressed="false">Bê hàng</button>
-          <button type="button" id="motion-demo">▶ Thử động tác</button>
+        <div class="choice-row pose-controls" role="group" aria-label="Trạng thái mang tải">
+          <button type="button" data-carry-state="empty" aria-pressed="true">Tay không</button>
+          <button type="button" data-carry-state="passenger" aria-pressed="false">Cõng khách</button>
+          <button type="button" data-carry-state="vegetables" aria-pressed="false">Bê rau</button>
+          <button type="button" data-carry-state="cow" aria-pressed="false">Bê bò</button>
+        </div>
+        <div class="choice-row motion-controls" role="group" aria-label="Phát lại động tác">
+          <button type="button" data-motion="idle" aria-pressed="true">Đứng nghỉ</button>
+          <button type="button" data-motion="run" aria-pressed="false">Chạy</button>
+          <button type="button" data-motion="dash" aria-pressed="false">Lướt</button>
+          <button type="button" data-motion="pickup" aria-pressed="false">Nhặt / Đặt</button>
+          <button type="button" data-motion="scrub" aria-pressed="false">Cọ</button>
+          <button type="button" id="motion-demo" data-motion="sequence" aria-pressed="false">▶ Tất cả</button>
         </div>
         <div id="choices" class="choices"></div>
         <div class="examples" aria-label="Ví dụ bong bóng đơn ở màn nhiều cổng">
