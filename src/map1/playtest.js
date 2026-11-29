@@ -6,6 +6,7 @@ import { bindControls } from './controls.js';
 import { poseCharacter } from './characterMotion.ts';
 import { createMotionDriver } from './motionDriver.ts';
 import { createOverchargeTracker, createOverchargeVisuals } from './overchargeFx.ts';
+import { createSfxDriver, createSfxPlayer } from './sfx.ts';
 import { coatVehicle } from './vehicleMud.js';
 
 const labels = { exit: 'XUẤT BẾN', charge: 'SẠC V-GREEN', wash: 'RỬA XE', intake: 'NHẬP XE', belt: 'BĂNG CHUYỀN' };
@@ -63,6 +64,7 @@ function buildGame() {
   const actButton = byId('act');
   const screen = byId('screen');
   const start = byId('start');
+  const muteButton = byId('mute');
   const staffSelect = byId('staff-select');
   for (const key of staffKeys) staffSelect.add(new Option(entries[key][0], key));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -80,9 +82,19 @@ function buildGame() {
   const overchargeTracker = createOverchargeTracker();
   const overchargeVisuals = createOverchargeVisuals(arena.scene);
   let overchargeFx = overchargeTracker.step(game, { running, reducedMotion: reducedMotion.matches });
+  const sfx = createSfxPlayer();
+  const sfxDriver = createSfxDriver(sfx);
   const chargeBeacon = stations.charge.userData.beacon;
   chargeBeacon.material = chargeBeacon.material.clone();
   const handoff = new THREE.Vector3();
+
+  function syncMuteButton() {
+    if (!muteButton) return;
+    const muted = sfx.isMuted();
+    setText(muteButton, muted ? '🔇' : '🔊');
+    muteButton.setAttribute('aria-pressed', String(muted));
+    muteButton.setAttribute('aria-label', muted ? 'Bật âm thanh' : 'Tắt âm thanh');
+  }
 
   function placeMarker(element, x, y, z) {
     anchorsPoint.set(x, y, z).project(arena.camera);
@@ -250,6 +262,7 @@ function buildGame() {
 
   function draw() {
     overchargeFx = overchargeTracker.step(game, { running, reducedMotion: reducedMotion.matches });
+    sfxDriver.step(game, overchargeFx.chargerPhase);
     // Spec: "rung máy" — buzz the phone once when a vehicle tips into overcharge.
     if (overchargeFx.chargerPhase === 'overcharged' && lastChargerPhase !== 'overcharged' && running && !reducedMotion.matches) {
       try { navigator.vibrate?.([80, 40, 80]); } catch { /* vibration unsupported */ }
@@ -359,12 +372,14 @@ function buildGame() {
   }
 
   start.addEventListener('click', () => {
+    sfx.unlock();
     removeMissing(orderViews, new Set());
     removeMissing(vehicleViews, new Set());
     overchargeVisuals.prune(new Set());
     game = new Map1Session();
     motionDriver.reset();
     overchargeTracker.reset();
+    sfxDriver.reset();
     motion = motionDriver.step(game, 0);
     running = true;
     lastFrame = undefined;
@@ -373,12 +388,18 @@ function buildGame() {
     draw();
     requestAnimationFrame(frame);
   });
+  muteButton?.addEventListener('click', () => {
+    const muted = sfx.toggleMuted();
+    if (!muted) sfx.unlock();
+    syncMuteButton();
+  });
   staffSelect.addEventListener('change', draw);
   new ResizeObserver(() => {
     arena.resize();
     for (const { element, anchor } of stationMarkers) placeMarker(element, anchor.x, anchor.y, anchor.z);
     draw();
   }).observe(arenaHost);
+  syncMuteButton();
   setControls(false);
   draw();
 

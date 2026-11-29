@@ -22,6 +22,7 @@ const ELEMENT_SELECTORS = [
   { key: 'dash', selector: '#dash', isButton: true },
   { key: 'bike', selector: '[data-spawn="bike"]', isButton: true },
   { key: 'vf5', selector: '[data-spawn="vf5"]', isButton: true },
+  { key: 'mute', selector: '#mute', isButton: true },
 ];
 
 function rectsOverlap(a, b) {
