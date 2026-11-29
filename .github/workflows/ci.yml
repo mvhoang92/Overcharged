@@ -66,6 +66,7 @@ jobs:
           node scripts/mobile-layout-check.mjs
           node scripts/map1-e2e.mjs
           node scripts/preview-check.mjs
+          node scripts/end-screen-check.mjs
       - name: Upload browser check screenshots
         if: always()
         uses: actions/upload-artifact@v4

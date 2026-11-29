@@ -15,6 +15,7 @@
     <symbol id="icon-car" viewBox="0 0 24 24"><path d="M3 15v-4l3-5h12l3 5v7h-3v-2H6v2H3zM6 11h12l-1.5-3H7.5z" fill="currentColor" fill-rule="evenodd"/></symbol>
     <symbol id="icon-person" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.5" fill="currentColor"/><path d="M5 21v-3a7 7 0 0 1 14 0v3z" fill="currentColor"/></symbol>
     <symbol id="icon-cargo" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM9 6v5h6V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.3l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95z" stroke-linejoin="round"/></symbol>
   </svg>
   <main class="game">
     <header class="top">
@@ -30,7 +31,14 @@
         <div>
           <p class="brand">BẢN CHƠI THỬ</p>
           <h2 id="screen-title">Ca sáng</h2>
+          <div id="end-stars" class="end-stars" hidden aria-label="Xếp hạng sao">
+            <svg class="end-star" style="--star-index: 0" aria-hidden="true"><use href="#icon-star"/></svg>
+            <svg class="end-star" style="--star-index: 1" aria-hidden="true"><use href="#icon-star"/></svg>
+            <svg class="end-star" style="--star-index: 2" aria-hidden="true"><use href="#icon-star"/></svg>
+          </div>
           <p id="screen-copy">Xe dính bùn thì rửa, pin yếu thì sạc. Xe có thể cần cả hai! Đón đúng khách hoặc hàng rồi xuất bến.</p>
+          <p id="end-best" class="end-best" hidden></p>
+          <p id="end-next-star" class="end-next-star" hidden></p>
           <label class="staff-choice">Nhân viên trực ca <select id="staff-select"></select></label>
           <button id="start" type="button">Bắt đầu ca</button>
         </div>

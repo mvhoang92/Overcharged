@@ -1,4 +1,5 @@
 import type { LevelDef } from '../core/types';
+export { MAP1_STAR_THRESHOLDS } from '../map1/starRating';
 
 export const LEVEL_1: LevelDef = {
   id: 'quan-1',

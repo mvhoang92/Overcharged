@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { animateCargo, entries, person, playtestVehicle, populateArena, positionOverlay, staffKeys, staffPose, stage } from './sceneModels.js';
 import { CONFIG } from '../config.ts';
+import { MAP1_STAR_THRESHOLDS } from '../data/levels.ts';
 import { capacity, MAP1, Map1Session } from './Map1Session.ts';
 import { bindControls } from './controls.js';
 import { poseCharacter } from './characterMotion.ts';
 import { createMotionDriver } from './motionDriver.ts';
 import { createOverchargeTracker, createOverchargeVisuals } from './overchargeFx.ts';
 import { createSfxDriver, createSfxPlayer } from './sfx.ts';
+import { normalizeScore, pointsToNextStar, starRating, updateBestScore } from './starRating.ts';
 import { coatVehicle } from './vehicleMud.js';
 
 const labels = { exit: 'XUẤT BẾN', charge: 'SẠC V-GREEN', wash: 'RỬA XE', intake: 'NHẬP XE', belt: 'BĂNG CHUYỀN' };
@@ -64,6 +66,10 @@ function buildGame() {
   const actButton = byId('act');
   const screen = byId('screen');
   const start = byId('start');
+  const endStars = byId('end-stars');
+  const endStarIcons = [...endStars.querySelectorAll('.end-star')];
+  const endBest = byId('end-best');
+  const endNextStar = byId('end-next-star');
   const muteButton = byId('mute');
   const staffSelect = byId('staff-select');
   for (const key of staffKeys) staffSelect.add(new Option(entries[key][0], key));
@@ -362,9 +368,29 @@ function buildGame() {
     if (!game.timeLeft) {
       running = false;
       setControls(false);
+      const finalScore = normalizeScore(game.score.score);
+      const stars = starRating(finalScore, MAP1_STAR_THRESHOLDS);
+      const nextTarget = pointsToNextStar(finalScore, MAP1_STAR_THRESHOLDS);
+      const { best, isNewBest } = updateBestScore(finalScore);
+      endStarIcons.forEach((star, index) => star.classList.toggle('filled', index < stars));
+      endStars.setAttribute('aria-label', `Xếp hạng: ${stars}/3 sao`);
+      endStars.hidden = false;
+      endStars.classList.remove('animate');
+      if (!reducedMotion.matches) {
+        void endStars.offsetWidth;
+        endStars.classList.add('animate');
+      }
       screen.hidden = false;
       setText(byId('screen-title'), 'Hết ca!');
-      setText(byId('screen-copy'), `${Math.floor(game.score.score)} điểm · Giao ${game.delivered} đơn · Mất ${game.missed} đơn.`);
+      setText(byId('screen-copy'), `${finalScore} điểm · Giao ${game.delivered} đơn · Mất ${game.missed} đơn.`);
+      endBest.hidden = false;
+      setText(endBest, isNewBest ? `Kỷ lục mới: ${best} điểm!` : `Kỷ lục: ${best} điểm`);
+      if (nextTarget) {
+        endNextStar.hidden = false;
+        setText(endNextStar, `Cần thêm ${nextTarget.remaining} điểm để đạt ${nextTarget.nextStar} sao`);
+      } else {
+        endNextStar.hidden = true;
+      }
       setText(start, 'Chơi lại');
     }
     draw();
@@ -387,6 +413,10 @@ function buildGame() {
     motion = motionDriver.step(game, 0);
     running = true;
     lastFrame = undefined;
+    endStars.hidden = true;
+    endStars.classList.remove('animate');
+    endBest.hidden = true;
+    endNextStar.hidden = true;
     screen.hidden = true;
     setControls(true);
     draw();
@@ -415,6 +445,8 @@ function buildGame() {
           elapsed: game.elapsed,
           timeLeft: game.timeLeft,
           score: game.score.score,
+          stars: starRating(normalizeScore(game.score.score), MAP1_STAR_THRESHOLDS),
+          starThresholds: [...MAP1_STAR_THRESHOLDS],
           delivered: game.delivered,
           missed: game.missed,
           combo: game.combo.streak,
