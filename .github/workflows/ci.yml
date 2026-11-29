@@ -20,3 +20,56 @@ jobs:
         run: npm run build
       - name: Unit tests
         run: npx vitest run
+
+  browser-checks:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser checks
+        env:
+          PW_CHANNEL: chromium
+        run: |
+          npx vite --port 5199 --strictPort >/tmp/vite.log 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:5199/map1.html >/dev/null 2>&1; then
+              break
+            fi
+            if ! kill -0 "$VITE_PID" 2>/dev/null; then
+              echo "Vite dev server exited early" >&2
+              cat /tmp/vite.log >&2
+              exit 1
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "Vite dev server did not become ready in time" >&2
+              cat /tmp/vite.log >&2
+              exit 1
+            fi
+            sleep 1
+          done
+
+          node scripts/mobile-layout-check.mjs
+          node scripts/map1-e2e.mjs
+          node scripts/preview-check.mjs
+      - name: Upload browser check screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-screenshots
+          path: scripts/out/
+          if-no-files-found: ignore

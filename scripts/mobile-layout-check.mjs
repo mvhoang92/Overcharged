@@ -1,7 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const GAME_URL = process.env.GAME_URL || 'http://localhost:5199/map1.html';
+const BASE_URL = (process.env.BASE_URL || 'http://localhost:5199').replace(/\/+$/, '');
+const GAME_URL = process.env.GAME_URL || `${BASE_URL}/map1.html`;
 const OUT_DIR = 'scripts/out';
 
 const VIEWPORTS = [
@@ -38,13 +39,15 @@ function roundRect(r) {
   };
 }
 
-await mkdir(OUT_DIR, { recursive: true });
+async function main() {
+  await mkdir(OUT_DIR, { recursive: true });
 
-let browser;
-const failures = [];
+  let browser;
+  const failures = [];
 
-try {
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+      .catch(() => chromium.launch({ headless: true }));
 
   for (const vp of VIEWPORTS) {
     const context = await browser.newContext({
@@ -141,14 +144,20 @@ try {
       await context.close();
     }
   }
-} finally {
-  if (browser) await browser.close();
+  } finally {
+    if (browser) await browser.close();
+  }
+
+  if (failures.length > 0) {
+    console.error('MOBILE_LAYOUT_FAILED:');
+    for (const f of failures) console.error(` - ${f}`);
+    process.exitCode = 1;
+  } else {
+    console.log('MOBILE_LAYOUT_OK');
+  }
 }
 
-if (failures.length > 0) {
-  console.error('MOBILE_LAYOUT_FAILED:');
-  for (const f of failures) console.error(` - ${f}`);
+main().catch(err => {
+  console.error('MOBILE_LAYOUT_FAILED:', err);
   process.exitCode = 1;
-} else {
-  console.log('MOBILE_LAYOUT_OK');
-}
+});

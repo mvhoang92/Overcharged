@@ -1,7 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const GAME_URL = process.env.GAME_URL || 'http://localhost:5199/map1.html';
+const BASE_URL = (process.env.BASE_URL || 'http://localhost:5199').replace(/\/+$/, '');
+const GAME_URL = process.env.GAME_URL || `${BASE_URL}/map1.html`;
 const OUT_DIR = 'scripts/out';
 const RANGE = 1.18;
 

@@ -1,23 +1,23 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const URL = process.env.PREVIEW_URL || 'http://localhost:5199/docs/concepts/entity-preview.html';
+const BASE_URL = (process.env.BASE_URL || 'http://localhost:5199').replace(/\/+$/, '');
+const URL = process.env.PREVIEW_URL || `${BASE_URL}/docs/concepts/entity-preview.html`;
 const OUT_DIR = 'scripts/out';
 
 function assert(condition, message) {
   if (!condition) throw new Error(`Assertion failed: ${message}`);
 }
 
-await mkdir(OUT_DIR, { recursive: true });
+async function main() {
+  await mkdir(OUT_DIR, { recursive: true });
 
-let browser;
-try {
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
-} catch {
-  browser = await chromium.launch({ headless: true });
-}
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+      .catch(() => chromium.launch({ headless: true }));
 
-const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
 const errors = [];
 page.on('console', msg => {
   if (msg.type() === 'error') errors.push(`CONSOLE: ${msg.text()}`);
@@ -173,7 +173,14 @@ console.log('LAYOUT_740x360:', JSON.stringify(landscape));
 assert(landscape.scrollWidth <= landscape.innerWidth, `Horizontal overflow at 740x360: ${landscape.scrollWidth} > ${landscape.innerWidth}`);
 await page.screenshot({ path: `${OUT_DIR}/09-landscape.png`, fullPage: false });
 
-assert(errors.length === 0, `Console/page errors detected:\n${errors.join('\n')}`);
-console.log('ALL_CHECKS_PASSED');
+    assert(errors.length === 0, `Console/page errors detected:\n${errors.join('\n')}`);
+    console.log('ALL_CHECKS_PASSED');
+  } finally {
+    if (browser) await browser.close();
+  }
+}
 
-await browser.close();
+main().catch(err => {
+  console.error('PREVIEW_CHECK_FAILED:', err);
+  process.exitCode = 1;
+});
