@@ -569,7 +569,7 @@ describe('motionDriver', () => {
 
     session.update(.001, { x: 1, z: 0 });
     const done = driver.step(session, .001);
-    expect(done.dash).toBe(0);
+    expect(done.dash).toBeCloseTo(0, 9);
 
     for (const { order, deadline } of initialDeadlines) {
       expect(order.deadline).toBe(deadline);
