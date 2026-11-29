@@ -4,6 +4,7 @@ import { CONFIG } from '../config.ts';
 import { capacity, MAP1, Map1Session } from './Map1Session.ts';
 import { bindControls } from './controls.js';
 import { poseCharacter } from './characterMotion.ts';
+import { createMotionDriver } from './motionDriver.ts';
 import { coatVehicle } from './vehicleMud.js';
 
 const labels = { exit: 'XUẤT BẾN', charge: 'SẠC V-GREEN', wash: 'RỬA XE', intake: 'NHẬP XE', belt: 'BĂNG CHUYỀN' };
@@ -71,8 +72,8 @@ function buildGame() {
   let lastFrame;
   let staffMesh;
   let staffPoseId;
-  let stride = 0, phase = 0, dashUntil = 0, scrubUntil = 0;
-  let transfer = null;
+  const motionDriver = createMotionDriver();
+  let motion = motionDriver.step(game, 0);
   const handoff = new THREE.Vector3();
 
   function placeMarker(element, x, y, z) {
@@ -82,9 +83,7 @@ function buildGame() {
   }
 
   function drawStaff() {
-    const fraction = transfer ? Math.min(1, (game.elapsed - transfer.start) / .34) : 1;
-    if (fraction >= 1) transfer = null;
-    const carried = game.held?.kind === 'order' ? game.held.order : transfer?.dropping ? transfer.order : null;
+    const { carried, transfer } = motion;
     const pose = !carried ? 'empty' : carried.kind === 'customer' ? 'passenger' : 'cargo';
     const poseId = `${staffSelect.value}:${carried?.style ?? ''}`;
     if (staffPoseId !== poseId || !staffMesh) {
@@ -95,14 +94,8 @@ function buildGame() {
     }
     staffMesh.position.set(game.player.x, 0, game.player.z);
     staffMesh.rotation.y = Math.atan2(game.facing.x, game.facing.z);
-    const washing = Math.max(0, (scrubUntil - game.elapsed) / .25);
-    if (washing && !stride) staffMesh.rotation.y = Math.atan2(MAP1.wash.position.x - game.player.x, MAP1.wash.position.z - game.player.z);
-    const reach = transfer ? transfer.dropping ? fraction : 1 - fraction : 0;
-    poseCharacter(staffMesh, {
-      mode: game.held?.kind === 'vehicle' ? 'cargo' : pose, heavy: carried?.style === 'cow',
-      time: game.elapsed, stride, phase, crouch: reach,
-      dash: Math.max(0, (dashUntil - game.elapsed) / .15), scrub: washing,
-    });
+    if (motion.scrub && !motion.stride) staffMesh.rotation.y = Math.atan2(MAP1.wash.position.x - game.player.x, MAP1.wash.position.z - game.player.z);
+    poseCharacter(staffMesh, motion);
     const mount = staffMesh.userData.rig.socket;
     const load = mount.children[0];
     if (load) {
@@ -110,9 +103,9 @@ function buildGame() {
       if (transfer) {
         handoff.set(transfer.x, transfer.y, transfer.z);
         mount.worldToLocal(handoff);
-        load.position.lerp(handoff, reach * reach * (3 - 2 * reach));
+        load.position.lerp(handoff, motion.crouch * motion.crouch * (3 - 2 * motion.crouch));
       }
-      poseCharacter(load, { seated: 1 - reach, phase, stride });
+      poseCharacter(load, { seated: 1 - motion.crouch, phase: motion.phase, stride: motion.stride });
       if (pose === 'cargo' && !reducedMotion.matches) animateCargo(load, game.elapsed);
     }
   }
@@ -138,7 +131,7 @@ function buildGame() {
     const x = held ? game.player.x + .23 : order.position.x;
     const z = held ? game.player.z : order.position.z;
     const y = state === 'belt' ? .47 : flightHeight;
-    mesh.visible = !held && !(transfer?.dropping && transfer.order === order);
+    mesh.visible = !held && !(motion.transfer?.dropping && motion.transfer.order === order);
     mesh.position.set(x, y, z);
     mesh.rotation.y = state === 'belt' ? -.12 : 0;
     if (order.kind === 'goods' && !reducedMotion.matches) {
@@ -208,7 +201,7 @@ function buildGame() {
     view.mesh.rotation.y = angle;
     if (!reducedMotion.matches) {
       const roll = boarded ? Math.max(0, departureAge - .44) : 0;
-      view.mesh.rotation.z = held ? .045 * Math.sin(phase) * stride : 0;
+      view.mesh.rotation.z = held ? .045 * Math.sin(motion.phase) * motion.stride : 0;
       view.mesh.rotation.x = -.065 * Math.sin(Math.min(1, roll * 3) * Math.PI);
       for (const hub of view.mesh.userData.hubcaps) hub.rotation.x = roll * 15;
     }
@@ -241,11 +234,11 @@ function buildGame() {
 
   function draw() {
     drawStaff();
-    const washing = !reducedMotion.matches && game.elapsed < scrubUntil;
+    const washing = !reducedMotion.matches && motion.scrub > 0;
     stations.wash.userData.foam.forEach((bubble, i) => {
       bubble.visible = washing;
       if (!washing) return;
-      const t = 1 - (scrubUntil - game.elapsed) / .25;
+      const t = 1 - motion.scrub;
       const a = i * 2.4;
       bubble.position.set(Math.cos(a) * (.42 + t * .30), .42 + t * .83, Math.sin(a) * .59);
       bubble.scale.setScalar(.045 + .05 * (1 - t));
@@ -283,37 +276,17 @@ function buildGame() {
     arena.render();
   }
 
-  function withGame(action) {
+  function withGame(action, events) {
     if (!running) return;
     action();
+    motion = motionDriver.step(game, 0, events);
     draw();
   }
   const moves = bindControls({
     spawn: type => withGame(() => game.spawnVehicle(type)),
-    pick: () => withGame(() => {
-      const before = game.held;
-      const belt = new Set(game.waiting);
-      game.pickPlace();
-      if (game.held === before) return;
-      transfer = null;
-      const dropping = before?.kind === 'order';
-      const order = dropping ? before.order : game.held?.order;
-      if (order && (!dropping || game.onFloor.includes(order))) {
-        transfer = { order, dropping, start: game.elapsed, ...order.position, y: belt.has(order) ? .47 : 0 };
-      }
-    }),
-    act: () => withGame(() => {
-      const wash = game.vehicles.find(v => v.station === 'wash');
-      const dirt = wash?.model.dirt;
-      const before = game.held;
-      game.act();
-      if (before !== game.held) transfer = null;
-      if (wash && wash.model.dirt < dirt) scrubUntil = game.elapsed + .25;
-    }),
-    dash: () => withGame(() => {
-      if (game.dashReady) dashUntil = game.elapsed + .15;
-      game.dash();
-    }),
+    pick: () => withGame(() => game.pickPlace(), { pick: true }),
+    act: () => withGame(() => game.act(), { act: true }),
+    dash: () => withGame(() => game.dash(), { dash: true }),
   });
 
   function setControls(enabled) {
@@ -323,12 +296,8 @@ function buildGame() {
   function frame(now) {
     if (!running) return;
     const dt = Math.min(.075, (now - (lastFrame ?? now)) / 1000);
-    const { x, z } = game.player;
     game.update(dt, moves());
-    if (transfer && !game.onFloor.includes(transfer.order) && game.held?.order !== transfer.order) transfer = null;
-    const travel = Math.hypot(x - game.player.x, z - game.player.z);
-    stride = dt ? Math.min(1, travel / (dt * 3.6)) : 0;
-    phase += travel * (game.held?.order?.style === 'cow' ? 6.2 : 4.5);
+    motion = motionDriver.step(game, dt);
     lastFrame = now;
     if (!game.timeLeft) {
       running = false;
@@ -346,8 +315,8 @@ function buildGame() {
     removeMissing(orderViews, new Set());
     removeMissing(vehicleViews, new Set());
     game = new Map1Session();
-    transfer = null;
-    stride = phase = dashUntil = scrubUntil = 0;
+    motionDriver.reset();
+    motion = motionDriver.step(game, 0);
     running = true;
     lastFrame = undefined;
     screen.hidden = true;
