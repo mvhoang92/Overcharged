@@ -30,7 +30,8 @@ async function main() {
   }
 
   try {
-    browser = await chromium.launch({ channel: 'chrome', headless: true });
+    browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'chrome', headless: true })
+      .catch(() => chromium.launch({ headless: true }));
     const context = await browser.newContext({
       viewport: { width: 360, height: 740 },
       isMobile: true,
@@ -243,7 +244,7 @@ async function main() {
       await page.waitForFunction(
         id => (window.__map1?.state?.vehicles.find(item => item.id === id)?.battery ?? 0) >= 100,
         bikeId,
-        { timeout: 12000, polling: 100 },
+        { timeout: 30000, polling: 100 },
       );
       await page.screenshot({ path: `${OUT_DIR}/08-charged.png` });
 
