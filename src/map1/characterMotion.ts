@@ -140,16 +140,16 @@ export function createCharacter(style: CharacterStyle = 'ti') {
     hip.scale.set(1.18, .76, 1.15);
     hip.rotation.order = 'YXZ';
     form(hip, pants, 0, -.122, 0, .174, .31, .19);
-    const knee = joint(hip, 'knee', 0, -.256, 0);
+    const knee = joint(hip, `knee-${side}`, 0, -.256, 0);
     form(knee, pants, 0, -.131, 0, .143, .29, .155);
-    const ankle = joint(knee, 'ankle', 0, -.264, 0);
+    const ankle = joint(knee, `ankle-${side}`, 0, -.264, 0);
     form(ankle, office ? navy : 0x355777, 0, -.025, .051, .17, .156, .263);
     form(ankle, office ? 0x343437 : mint, 0, -.087, .051, .168, .042, .239, true);
-    const shoulder = joint(body, 'shoulder', side * .234, .473, 0);
+    const shoulder = joint(body, `shoulder-${side}`, side * .234, .473, 0);
     form(shoulder, shirt, 0, -.115, 0, .166, .284, .175);
     const elbow = joint(shoulder, `elbow-${side}`, 0, -.219, 0);
     form(elbow, skin, 0, -.10, 0, .117, .238, .13);
-    const wrist = joint(elbow, 'wrist', 0, -.213, .006);
+    const wrist = joint(elbow, `wrist-${side}`, 0, -.213, .006);
     form(wrist, gloves ? navy : skin, 0, -.021, .02, .168, .162, .156);
     if (office && side === 1) {
       form(wrist, 0x79503c, .044, -.19, 0, .115, .29, .34, true);
@@ -158,10 +158,16 @@ export function createCharacter(style: CharacterStyle = 'ti') {
     return { hip, knee, ankle, shoulder, elbow, wrist, side };
   });
   dress(style, body, head, limbs[1].wrist);
-  const socket = joint(body, 'load', 0, 0, 0);
-  root.userData.rig = { body, head, limbs, socket, eyes };
+  // Separate front (cargo) and back (passenger) sockets; 'load' mirrors the active one for callers.
+  const loadFront = joint(body, 'load-front', 0, .04, .36);
+  const loadBack = joint(body, 'load-back', 0, -.16, -.43);
+  const socket = joint(body, 'load', 0, .04, .36);
+  root.userData.rig = { body, head, limbs, socket, loadFront, loadBack, eyes };
   return root;
 }
+
+const legMatrix = new THREE.Matrix4();
+const solePoint = new THREE.Vector3();
 
 interface Motion {
   mode?: string; heavy?: boolean; time?: number; phase?: number; stride?: number;
@@ -174,32 +180,59 @@ export function poseCharacter(root: THREE.Group, {
 }: Motion = {}) {
   const rig = root.userData.rig;
   if (!rig) return;
-  const { body, head, socket, limbs } = rig;
+  const { body, head, socket, loadFront, loadBack, limbs } = rig;
   const wave = Math.sin(phase) * stride;
   const seat = Number(seated);
   const bend = crouch * .78 + (heavy ? .26 : 0);
-  body.position.y = .485 + .016 * Math.sin(time * 3) + .062 * wave * wave - .15 * bend;
+  body.position.y = .485 + .016 * Math.sin(time * 3) + .062 * wave * wave - .07 * bend;
   body.rotation.z = wave * (heavy ? .04 : .085);
   body.rotation.x = .11 * stride + .39 * dash + .25 * crouch + .19 * scrub
-    + (mode === 'passenger' ? .14 : heavy ? -.16 : 0);
+    + (mode === 'passenger' ? .14 : heavy ? -.04 : 0);
   head.rotation.x = -body.rotation.x * .70 + .052 * Math.sin(phase * 2 - .4) * stride;
   head.rotation.z = -body.rotation.z * .60;
   const blink = Math.min(1, .12 + Math.abs(time % 3.65 - 3.42) * 13);
   for (const eye of rig.eyes) eye.scale.y = blink;
-  socket.position.set(0, mode === 'passenger' ? -.22 : heavy ? -.12 : -.025,
-    mode === 'passenger' ? -.47 : heavy ? .52 : .41);
+  loadFront.position.set(0, heavy ? -.03 : .04, heavy ? .38 : .36);
+  loadBack.position.set(0, -.16, -.43);
+  socket.position.copy(mode === 'passenger' ? loadBack.position : loadFront.position);
   for (const { hip, knee, ankle, shoulder, elbow, side } of limbs) {
     const step = side * wave;
     hip.rotation.y = side * seat * .76;
     hip.rotation.x = THREE.MathUtils.lerp(-step * (heavy ? .40 : .67) - bend, -1.32, seat);
-    knee.rotation.x = THREE.MathUtils.lerp(Math.max(0, -step) * .78 + bend * 1.8, 1.34 + step * .22, seat);
-    ankle.rotation.x = -.60 * (hip.rotation.x + knee.rotation.x);
-    shoulder.rotation.z = side * THREE.MathUtils.lerp(.125, .04, seat);
-    const shoulderAngle = mode === 'cargo' ? -.60 - crouch * .42
-      : mode === 'passenger' ? .65 : scrub ? -1.29 + (side === 1 ? .58 * scrub : 0) : step * .73 - dash * .19;
-    const elbowAngle = mode === 'cargo' ? -1.06 : mode === 'passenger' ? .59
+    knee.rotation.x = THREE.MathUtils.lerp(Math.max(0, -step) * .78 + bend * 1.65, 1.34 + step * .22, seat);
+    ankle.rotation.x = THREE.MathUtils.lerp(
+      -(body.rotation.x + hip.rotation.x + knee.rotation.x) * .85,
+      -.60 * (hip.rotation.x + knee.rotation.x),
+      seat,
+    );
+    shoulder.rotation.z = side * THREE.MathUtils.lerp(mode === 'cargo' || mode === 'passenger' ? .04 : .125, .04, seat);
+    const shoulderAngle = mode === 'cargo'
+      ? (heavy ? -.26 : -.22) + crouch * .12
+      : mode === 'passenger' ? .72
+      : scrub ? -1.29 + (side === 1 ? .58 * scrub : 0) : step * .73 - dash * .19;
+    const elbowAngle = mode === 'cargo'
+      ? (heavy ? -.92 : -1.04) + crouch * .24
+      : mode === 'passenger' ? .36
       : scrub ? -.42 - (side === 1 ? scrub * .60 : 0) : -.29 - Math.max(0, -step) * .57;
     shoulder.rotation.x = THREE.MathUtils.lerp(shoulderAngle, -.83, seat);
     elbow.rotation.x = THREE.MathUtils.lerp(elbowAngle, -.40, seat);
+  }
+  // Keep standing/running/crouching feet on or above the floor despite hip non-uniform scale.
+  if (seat < 1) {
+    body.updateMatrix();
+    let minSoleY = Infinity;
+    for (const { hip, knee, ankle } of limbs) {
+      hip.updateMatrix();
+      knee.updateMatrix();
+      ankle.updateMatrix();
+      legMatrix.copy(body.matrix).multiply(hip.matrix).multiply(knee.matrix).multiply(ankle.matrix);
+      for (const x of [-.084, .084]) {
+        for (const z of [-.0685, .1705]) {
+          solePoint.set(x, -.108, z).applyMatrix4(legMatrix);
+          if (solePoint.y < minSoleY) minSoleY = solePoint.y;
+        }
+      }
+    }
+    if (minSoleY < 0) body.position.y -= minSoleY * (1 - seat);
   }
 }
