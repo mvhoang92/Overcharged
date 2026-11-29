@@ -46,7 +46,9 @@ function releaseModel(model, scene) {
 function buildGame() {
   const arenaHost = byId('arena');
   const markers = byId('markers');
-  const arena = stage(arenaHost, 10.8, [0, 16, 10]);
+  const EYE = [0, 16, 10];
+  const arena = stage(arenaHost, 10.8, EYE);
+  let lastChargerPhase = 'idle';
   const { anchors, stations } = populateArena(arena.scene, false, MAP1);
   const stationMarkers = Object.entries(labels).map(([key, label]) => {
     const element = marker(markers, 'station');
@@ -248,7 +250,12 @@ function buildGame() {
 
   function draw() {
     overchargeFx = overchargeTracker.step(game, { running, reducedMotion: reducedMotion.matches });
-    arena.camera.position.set(overchargeFx.shake.x, 16 + overchargeFx.shake.y, 10 + overchargeFx.shake.z);
+    // Spec: "rung máy" — buzz the phone once when a vehicle tips into overcharge.
+    if (overchargeFx.chargerPhase === 'overcharged' && lastChargerPhase !== 'overcharged' && running && !reducedMotion.matches) {
+      try { navigator.vibrate?.([80, 40, 80]); } catch { /* vibration unsupported */ }
+    }
+    lastChargerPhase = overchargeFx.chargerPhase;
+    arena.camera.position.set(EYE[0] + overchargeFx.shake.x, EYE[1] + overchargeFx.shake.y, EYE[2] + overchargeFx.shake.z);
     arena.camera.lookAt(overchargeFx.shake.x, 0, overchargeFx.shake.z);
     arena.camera.updateMatrixWorld();
     for (const { element, anchor } of stationMarkers) placeMarker(element, anchor.x, anchor.y, anchor.z);
