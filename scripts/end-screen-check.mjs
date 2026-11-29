@@ -162,9 +162,16 @@ async function main() {
 
       const finalState = await advanceToShiftEnd(page);
       // Let end-screen CSS animations finish on the browser compositor.
-      await page.evaluate(() => Promise.all(
-        document.getAnimations().map(anim => anim.finished.catch(() => {})),
-      ));
+      // Skip infinite animations (e.g. overcharge pulse) and cap the wait with a real Node timer,
+      // since page timers are faked by page.clock.
+      await Promise.race([
+        page.evaluate(() => Promise.all(
+          document.getAnimations()
+            .filter(anim => anim.effect?.getComputedTiming().iterations !== Infinity)
+            .map(anim => anim.finished.catch(() => {})),
+        )),
+        new Promise(resolve => setTimeout(resolve, 3000)),
+      ]);
 
       const expectedStars = computeStarRating(finalState.score, finalState.starThresholds);
       console.log(
