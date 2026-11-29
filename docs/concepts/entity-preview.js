@@ -85,13 +85,29 @@ function measureRig(rig, camera, scene) {
       const screenOverlap = staffBounds.minX <= guestBounds.maxX && guestBounds.minX <= staffBounds.maxX
         && staffBounds.minY <= guestBounds.maxY && guestBounds.minY <= staffBounds.maxY;
       const guestCloserThanFace = guestHeadNdc.z < staffFaceNdc.z;
+      // Real occlusion test: cast a ray from the camera to each eye and to the nose tip and
+      // see whether any guest mesh is hit before the ray reaches Ti's face.
+      const facePoints = [
+        ...rigData.eyes.map(eye => eye.getWorldPosition(new THREE.Vector3())),
+        rigData.head.localToWorld(new THREE.Vector3(0, -.035, .22)),
+      ];
+      const cameraPos = camera.getWorldPosition(new THREE.Vector3());
+      const raycaster = new THREE.Raycaster();
+      const blockedPoints = facePoints.filter(point => {
+        const direction = point.clone().sub(cameraPos);
+        const distance = direction.length();
+        raycaster.set(cameraPos, direction.normalize());
+        raycaster.far = distance - .01;
+        return raycaster.intersectObject(load, true).length > 0;
+      }).length;
       faceVisibility = {
         staffFaceZ: staffFaceNdc.z,
         staffHeadZ: staffHeadNdc.z,
         guestHeadZ: guestHeadNdc.z,
         guestCloserThanFace,
         screenOverlap,
-        isBlocked: guestCloserThanFace && screenOverlap,
+        blockedFacePoints: blockedPoints,
+        isBlocked: blockedPoints > 0,
       };
     }
   }
@@ -536,6 +552,12 @@ function init() {
       viewer: viewingStaff ? measureRig(turntable.children[0], viewer.camera, viewer.scene) : null,
       arena: measureRig(staffSlot.children[0], arena.camera, arena.scene),
     }),
+    // Right (washing) arm joint angles of the arena rig, to prove a motion really moves the arm.
+    armAngles: () => {
+      const rig = staffSlot.children[0]?.userData?.rig;
+      const arm = rig?.limbs.find(limb => limb.side === 1);
+      return arm ? { shoulder: arm.shoulder.rotation.x, elbow: arm.elbow.rotation.x } : null;
+    },
   };
 }
 

@@ -78,7 +78,6 @@ for (const s of states) {
     }
     if (s.key === 'passenger') {
       assert(m.faceVisibility, `${s.key} ${viewName} missing faceVisibility`);
-      assert(!m.faceVisibility.guestCloserThanFace, `${s.key} ${viewName} guest head closer to camera than Ti face`);
       assert(!m.faceVisibility.isBlocked, `${s.key} ${viewName} guest head blocks Ti face`);
     }
   }
@@ -125,6 +124,10 @@ await page.locator('[data-motion="dash"]').click();
 await page.waitForTimeout(320);
 const dashSample = await page.evaluate(() => ({ state: window.__preview.getState(), measure: window.__preview.measure() }));
 console.log('DASH_CHECK:', JSON.stringify(dashSample));
+for (const view of ['viewer', 'arena']) {
+  const lowest = Math.min(...dashSample.measure[view].feet.map(foot => foot.minY));
+  assert(lowest >= -0.005, `dashSample ${view} foot sinks below floor (${lowest.toFixed(3)})`);
+}
 assert(dashSample.state.motionState.dash > 0.3, 'Expected active dash');
 assert(dashSample.measure.viewer.maxHandLoadGap <= 0.05, 'Hands lost load during dash');
 await page.screenshot({ path: `${OUT_DIR}/06-dash.png`, fullPage: true });
@@ -136,17 +139,26 @@ await page.locator('[data-motion="pickup"]').click();
 await page.waitForTimeout(600);
 const pickupSample = await page.evaluate(() => ({ state: window.__preview.getState(), measure: window.__preview.measure() }));
 console.log('PICKUP_CHECK:', JSON.stringify(pickupSample));
+for (const view of ['viewer', 'arena']) {
+  const lowest = Math.min(...pickupSample.measure[view].feet.map(foot => foot.minY));
+  assert(lowest >= -0.005, `pickupSample ${view} foot sinks below floor (${lowest.toFixed(3)})`);
+}
 assert(pickupSample.state.motionState.crouch > 0.5, 'Expected active crouch during pickup');
 await page.screenshot({ path: `${OUT_DIR}/07-pickup.png`, fullPage: true });
 await page.waitForTimeout(1300);
 
 // Test Scrub
 await page.locator('[data-carry-state="empty"]').click();
+await page.locator('[data-motion="idle"]').click();
+await page.waitForTimeout(100);
+const idleArm = await page.evaluate(() => window.__preview.armAngles());
 await page.locator('[data-motion="scrub"]').click();
 await page.waitForTimeout(300);
 const scrubSample = await page.evaluate(() => ({ state: window.__preview.getState(), measure: window.__preview.measure() }));
 console.log('SCRUB_CHECK:', JSON.stringify(scrubSample));
 assert(scrubSample.state.motionState.scrub > 0, 'Expected active scrub');
+const scrubArm = await page.evaluate(() => window.__preview.armAngles());
+assert(Math.abs(scrubArm.shoulder - idleArm.shoulder) > 0.5, 'Scrub must actually raise the washing arm');
 await page.screenshot({ path: `${OUT_DIR}/08-scrub.png`, fullPage: true });
 await page.waitForTimeout(1300);
 

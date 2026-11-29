@@ -34,9 +34,9 @@ describe('motionDriver', () => {
       // Verify poseCharacter keeps carrying arms instead of switching to empty dash swing.
       const staff = createCharacter('ti');
       poseCharacter(staff, midDash);
-      const shoulderWhileCarryingDash = staff.getObjectByName('shoulder')!.rotation.x;
+      const shoulderWhileCarryingDash = staff.getObjectByName('shoulder-1')!.rotation.x;
       poseCharacter(staff, { ...midDash, dash: 0 });
-      expect(shoulderWhileCarryingDash).toBe(staff.getObjectByName('shoulder')!.rotation.x);
+      expect(shoulderWhileCarryingDash).toBe(staff.getObjectByName('shoulder-1')!.rotation.x);
       expect(staff.getObjectByName('body')!.rotation.x).not.toBe(0);
     }
   });
