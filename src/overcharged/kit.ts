@@ -203,17 +203,17 @@ function wheel(g, x, y, z, r, w) {
 }
 export function car(o = {}) {
   const { body = P.teal, len = 1.45, wid = 1.05, h = .42, cab = .44, roof = body, sign = false, rails = false, stripe = null,
-    wheelR = .26, flat = false } = o;
+    wheelR = .26, flat = false, round = .2, cabLen = .6, roofGloss = .8 } = o;
   const g = G();
   const base = wheelR + .02;
-  rbox(g, body, 0, base + h / 2, 0, wid, h, len, .2, { gloss: .8, rough: .35 });
+  rbox(g, body, 0, base + h / 2, 0, wid, h, len, round, { gloss: .8, rough: .35 });
   rbox(g, 0x2a3348, 0, base + .04, 0, wid * .9, .1, len * .92, .05);
   if (stripe) rbox(g, stripe, 0, base + h * .45, 0, wid + .02, .07, len * .85, .03, { gloss: .6 });
   const cz = -len * .08, cy = base + h + cab / 2 - .08;
-  rbox(g, roof, 0, cy, cz, wid * .84, cab, len * .6, .2, { gloss: .8, rough: .35 });
+  rbox(g, roof, 0, cy, cz, wid * .84, cab, len * cabLen, round, { gloss: roofGloss, rough: .35 });
   // glass band (windshield + sides)
-  rbox(g, P.glass, 0, cy - .02, cz + .01, wid * .86, cab * .55, len * .5, .12, { gloss: 1, rough: .1 });
-  rbox(g, P.glass, 0, cy - .02, cz + len * .28, wid * .7, cab * .5, .05, .02, { gloss: 1, rough: .1 }).rotation.x = -.35;
+  rbox(g, P.glass, 0, cy - .02, cz + .01, wid * .86, cab * .55, len * (cabLen - .1), .12, { gloss: 1, rough: .1 });
+  rbox(g, P.glass, 0, cy - .02, cz + len * cabLen * .47, wid * .7, cab * .5, .05, .02, { gloss: 1, rough: .1 }).rotation.x = -.35;
   for (const s of [-1, 1]) {
     ball(g, 0xfff6d8, s * wid * .3, base + h * .6, len / 2 - .01, .1, .1, .05, { emissive: 0x7a6a30, gloss: 1 });
     ball(g, P.red, s * wid * .34, base + h * .62, -len / 2 + .01, .08, .06, .03, { emissive: 0x551111 });
@@ -222,13 +222,17 @@ export function car(o = {}) {
   rbox(g, P.white, 0, base + .1, len / 2 + .01, wid * .7, .1, .06, .04);
   rbox(g, P.white, 0, base + .1, -len / 2 - .01, wid * .7, .1, .06, .04);
   if (sign) { rbox(g, P.yellow, 0, cy + cab / 2 + .06, cz, .38, .12, .16, .05, { emissive: 0x443300 }); }
-  if (rails) for (const s of [-1, 1]) cap(g, P.steel, s * wid * .34, cy + cab / 2 + .04, cz, .025, len * .45).rotation.x = Math.PI / 2;
+  if (rails) for (const s of [-1, 1]) cap(g, P.steel, s * wid * .37, cy + cab / 2 + .04, cz, .03, len * cabLen * .8).rotation.x = Math.PI / 2;
   if (flat) g.rotation.z = -.06;
   return finish(g);
 }
-export const vf5 = (o) => car({ sign: true, ...o });
+/** VF 5: small rounded teal hatchback with the yellow roof light — reads as a "teal bean with a yellow dot" from above. */
+export const VF5_SHAPE = { len: 1.32, wid: 1.0, h: .4, cab: .44, round: .26, cabLen: .58, wheelR: .26 };
+export const vf5 = (o) => car({ ...VF5_SHAPE, sign: true, ...o });
 export const vf8 = (o) => car({ len: 1.65, wid: 1.1, h: .45, roof: P.white, ...o });
-export const vf9 = (o) => car({ len: 1.9, wid: 1.18, h: .5, cab: .48, rails: true, stripe: P.gold, wheelR: .3, ...o });
+/** VF 9: big boxy pearl-white 3-row SUV, dark panoramic roof + roof rails, teal Xanh SM stripe — "long white block, black roof" from above. */
+export const VF9_SHAPE = { len: 1.95, wid: 1.2, h: .52, cab: .5, round: .12, cabLen: .7, wheelR: .3 };
+export const vf9 = (o) => car({ ...VF9_SHAPE, body: 0xf4f6f8, roof: 0x2a3348, roofGloss: 1, rails: true, stripe: P.teal, ...o });
 export function scooter(o = {}) {
   const { color = P.teal, flat = false } = o;
   const g = G();
@@ -255,8 +259,39 @@ export function towTruck() {
   for (const s of [-1, 1]) for (const z of [-.6, .55]) wheel(g, s * .5, .26, z, .26, .2);
   return finish(g);
 }
-export function mud(v, spots) { for (const [x, y, z, s] of spots) { ball(v, 0x6b4426, x, y, z, s * 1.15, s * .3, s * 1.15, { rough: 1 }); ball(v, 0x4f3119, x + s * .5, y - .02, z + s * .3, s * .45, s * .25, s * .45, { rough: 1 }); } return v; }
-export const carMud = [[-.3, .96, .25, .14], [.32, .98, -.2, .16], [-.05, 1.0, -.45, .12], [.4, .62, .68, .12], [-.38, .6, .62, .12], [.52, .55, -.25, .11], [-.52, .58, .25, .12]];
+/**
+ * Mud splats. Spot = [x, y, z, size, axis?]: axis 'y' (default) lies flat on a top surface,
+ * 'x' sticks to a side panel. Each splat = light rim + dark core + a few droplets, so it reads
+ * as dirt (not a sticker) even from the high top-down camera.
+ */
+const MUD = 0x8a5a2b, MUD_DARK = 0x553515;
+export function mud(v, spots) {
+  for (const [x, y, z, s, axis = 'y'] of spots) {
+    const sp = G(); sp.position.set(x, y, z); v.add(sp);
+    const flat = (r, t) => (axis === 'x' ? [t, r, r] : [r, t, r]);
+    const [a, b, c] = flat(s * 1.3, s * .32); ball(sp, MUD, 0, 0, 0, a, b, c, { rough: 1 });
+    const [d, e, f] = flat(s * .7, s * .36); ball(sp, MUD_DARK, axis === 'x' ? .01 * Math.sign(x) : 0, axis === 'x' ? -s * .15 : .02, s * .2, d, e, f, { rough: 1 });
+    for (let i = 0; i < 3; i++) {
+      const ang = i * 2.1 + s * 10, r = s * 1.55, q = s * .22;
+      if (axis === 'x') ball(sp, MUD, 0, Math.sin(ang) * r, Math.cos(ang) * r, q * .6, q, q, { rough: 1 });
+      else ball(sp, MUD, Math.sin(ang) * r, 0, Math.cos(ang) * r, q, q * .6, q, { rough: 1 });
+    }
+  }
+  return v;
+}
+/** Mud spots fitted to a car() shape: roof + bonnet + boot (seen from above) and side skirts / wheel arches. */
+export function carMudSpots(o) {
+  const { len, wid, h, cab, cabLen, wheelR } = o;
+  const base = wheelR + .02, top = base + h, cz = -len * .08, roofY = base + h + cab - .08, cabHalf = len * cabLen / 2;
+  const side = wid / 2 + .01, low = base + h * .3;
+  return [
+    [-wid * .18, roofY + .01, cz + cabHalf * .45, .15], [wid * .2, roofY + .01, cz - cabHalf * .4, .17],                    // roof
+    [wid * .22, top + .01, len / 2 - .17, .14], [-wid * .25, top + .01, len / 2 - .28, .12],                                // bonnet
+    [wid * .1, top + .01, -len / 2 + .12, .12],                                                                               // boot
+    [side, low, len * .3, .13, 'x'], [side, low + .06, -len * .05, .12, 'x'], [-side, low, -len * .3, .13, 'x'], [-side, low + .05, len * .12, .12, 'x'], // skirts / arches
+    [-side, low + .1, len * .38, .1, 'x'], [side, low + .1, -len * .36, .1, 'x'],
+  ];
+}
 export function smoke(v, y = 1.3) {
   for (const [x, yy, z, s] of [[.1, y, .1, .22], [.28, y + .32, 0, .17], [.05, y + .6, -.05, .12]]) ball(v, 0xb9c0cc, x, yy, z, s, s, s, { opacity: .85, rough: 1 });
   return v;
@@ -271,11 +306,13 @@ export function insurance() {
   return finish(g);
 }
 export function petCarrier(full = true) {
-  const g = G(); rbox(g, P.purple, 0, .3, 0, .6, .5, .7, .18, { gloss: .5 });
-  if (!full) { rbox(g, 0x5a4a8a, 0, .3, .35, .36, .32, .03, .08); for (const x of [-.1, 0, .1]) cap(g, P.steel, x, .3, .37, .015, .25); rbox(g, 0xc9b8ff, 0, .6, 0, .25, .06, .12, .03); return finish(g); }
-  rbox(g, 0x5a4a8a, 0, .3, .35, .36, .32, .03, .08);
+  // brown carrier (deeper/redder than vehicle mud so it never reads as "dirty")
+  const BODY = 0x8a5a3b, DOOR = 0x4e3122, HANDLE = 0xd9b07e;
+  const g = G(); rbox(g, BODY, 0, .3, 0, .6, .5, .7, .18, { gloss: .5 });
+  rbox(g, DOOR, 0, .3, .35, .36, .32, .03, .08);
   for (const x of [-.1, 0, .1]) cap(g, P.steel, x, .3, .37, .015, .25);
-  rbox(g, 0xc9b8ff, 0, .6, 0, .25, .06, .12, .03);
+  rbox(g, HANDLE, 0, .6, 0, .25, .06, .12, .03);
+  if (!full) return finish(g);
   const d = dog(); d.scale.setScalar(.48); d.position.set(0, .12, .12); g.add(d);
   return finish(g);
 }
@@ -456,10 +493,12 @@ export function showroom(model, scale, color) {
   return finish(g);
 }
 /** Car wash: basin + gantry arch with nozzles + spinning brushes + bucket. */
-export function carWash() {
+export function carWash(o = {}) {
+  const { iconRot = 0 } = o;
   const g = G();
   rbox(g, 0x7cc9ff, 0, .1, 0, 2.05, .2, 2.05, .25, { gloss: .5 });
   rbox(g, 0xb8ecff, 0, .19, 0, 1.8, .04, 1.8, .2, { gloss: 1, rough: .05 });
+  const sp = decal(drawSponge, 1.4, iconRot); sp.position.set(0, .215, .12); g.add(sp);
   for (let i = -3; i <= 3; i++) rbox(g, 0x5aa8e0, i * .22, .215, .82, .1, .01, .12, .01);
   const arch = G(); arch.position.z = -.88; g.add(arch);
   for (const s of [-1, 1]) rbox(arch, 0x4a90e2, s * 1.0, 1.0, 0, .2, 2.0, .26, .08, { gloss: .5 });
@@ -478,21 +517,50 @@ export function carWash() {
   for (const [x, z, s] of [[-.75, .7, .12], [.55, .55, .09], [-.4, .82, .08]]) ball(g, P.white, x, .26, z, s, s, s, { opacity: .9, gloss: 1 });
   return finish(g);
 }
-/** Repair bay: lift posts, raising platform, red tool chest, tyre stack. */
-export function repairBay() {
+/** Painted floor icon (canvas, 32×32 design units) lying flat; `rot` turns it in-plane so it reads upright on screen. */
+export function decal(draw, size, rot = 0, opacity = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); x.scale(8, 8); draw(x);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false }));
+  m.rotation.set(-Math.PI / 2, 0, rot); m.renderOrder = 1;
+  return m;
+}
+const WRENCH_PATH = 'M7 25l11-11a6 6 0 0 1 7.5-7.5l-4 4 1 3 3 1 4-4A6 6 0 0 1 22 18L11 29z';
+export function drawWrench(x) {
+  const p = new Path2D(WRENCH_PATH);
+  x.lineJoin = 'round'; x.lineWidth = 2.4; x.strokeStyle = '#ffffff'; x.stroke(p);
+  x.fillStyle = '#56607a'; x.fill(p);
+}
+export function drawSponge(x) {
+  const rr = (X, Y, W, H, R) => { x.beginPath(); x.roundRect(X, Y, W, H, R); };
+  x.lineWidth = 1.6; x.strokeStyle = '#ffffff';
+  rr(4.5, 13, 23, 11, 3); x.fillStyle = '#ffd54d'; x.fill(); x.stroke();          // sponge
+  rr(4.5, 9.5, 23, 5, [3, 3, 1, 1]); x.fillStyle = '#4fc46a'; x.fill(); x.stroke(); // green scrub side
+  x.fillStyle = '#e3aa2c';
+  for (const [cx, cy, r] of [[9, 17.5, 1.3], [15, 20.5, 1.1], [21, 17, 1.4], [24.5, 21, .9], [11.5, 21.5, .8]]) { x.beginPath(); x.ellipse(cx, cy, r, r * .8, 0, 0, 7); x.fill(); }
+  for (const [cx, cy, r] of [[7.5, 5.5, 2.4], [13, 3.6, 1.5], [26, 5, 2], [21.5, 2.6, 1.2]]) {               // bubbles
+    x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); x.strokeStyle = '#7cc9ff'; x.lineWidth = .9; x.stroke();
+  }
+}
+/** Repair bay: same footprint as the car wash — lift posts, big raising platform with a painted wrench, tool chest, tyre stack. */
+export function repairBay(o = {}) {
+  const { iconRot = 0 } = o;
   const g = G();
-  rbox(g, 0xfff0c2, 0, .03, 0, 1.95, .06, 1.65, .05, { rough: .9 });
-  stripes(g, 1.9, .76);
-  for (const s of [-1, 1]) { rbox(g, P.yellow, s * .9, .65, -.2, .16, 1.3, .2, .05, { gloss: .5 }); rbox(g, 0x3b3b4c, s * .9, 1.32, -.2, .2, .06, .24, .02); }
+  rbox(g, 0xfff0c2, 0, .03, 0, 2.05, .06, 2.05, .06, { rough: .9 });
+  stripes(g, 2.0, .96);
+  for (const s of [-1, 1]) { rbox(g, P.yellow, s * .98, .78, -.3, .18, 1.56, .22, .05, { gloss: .5 }); rbox(g, 0x3b3b4c, s * .98, 1.58, -.3, .22, .06, .26, .02); }
   const plat = G(); g.add(plat);
-  rbox(plat, 0xc9d3de, 0, .2, -.1, 1.5, .08, .95, .04, { gloss: .3 });
-  for (const s of [-1, 1]) rbox(plat, 0x8a96a8, s * .8, .2, -.1, .2, .06, .14, .02);
+  rbox(plat, P.yellow, 0, .17, 0, 1.8, .06, 1.4, .05, { gloss: .4 });         // yellow rim
+  rbox(plat, 0xc9d3de, 0, .21, 0, 1.66, .06, 1.26, .04, { gloss: .3 });      // steel deck
+  for (const s of [-1, 1]) rbox(plat, 0x8a96a8, s * .9, .19, -.3, .14, .05, .16, .02);
+  const w = decal(drawWrench, 1.05, iconRot); w.position.set(0, .245, 0); plat.add(w);
   g.userData.platform = plat;
-  const chest = G(); chest.position.set(.72, 0, -.68); g.add(chest);
+  const chest = G(); chest.position.set(.8, 0, -.85); g.add(chest);
   rbox(chest, P.red, 0, .38, 0, .42, .7, .34, .06, { gloss: .6 });
   for (let i = 0; i < 4; i++) { rbox(chest, 0xd8434f, 0, .14 + i * .16, .175, .36, .12, .02, .02); rbox(chest, P.steel, 0, .14 + i * .16, .19, .16, .025, .02, .01); }
-  const w = wrench(); w.scale.setScalar(.45); w.position.set(0, .75, 0); chest.add(w);
-  for (let i = 0; i < 2; i++) { const t = torus(g, P.tire, -.75, .1 + i * .17, -.62, .17, .08, { rough: .85 }); t.rotation.x = Math.PI / 2; }
+  const wr = wrench(); wr.scale.setScalar(.45); wr.position.set(0, .75, 0); chest.add(wr);
+  for (let i = 0; i < 2; i++) { const t = torus(g, P.tire, -.82, .1 + i * .17, -.82, .17, .08, { rough: .85 }); t.rotation.x = Math.PI / 2; }
   return finish(g);
 }
 /** Return bay: flatbed tow truck parked over hazard stripes; drives away when fed a vehicle. */
@@ -576,12 +644,13 @@ function dizzy(g, y) {
 /** Hộp đựng đồ: teal delivery box with a lid and a lightning badge. */
 export function deliveryBox() {
   const g = G();
-  rbox(g, P.teal, 0, .24, 0, .6, .44, .5, .08, { gloss: .6, rough: .35 });
-  rbox(g, P.tealDeep, 0, .48, 0, .64, .07, .54, .04, { gloss: .5 });
-  rbox(g, P.white, 0, .53, 0, .2, .04, .08, .03);
+  // white parcel box: off-white body, light-grey lid so its edges still read on the pale floor
+  rbox(g, 0xf7f8fb, 0, .24, 0, .6, .44, .5, .08, { gloss: .6, rough: .35 });
+  rbox(g, 0xd5dce5, 0, .48, 0, .64, .07, .54, .04, { gloss: .5 });
+  rbox(g, 0xffffff, 0, .53, 0, .2, .04, .08, .03);
   const badge = cone(g, P.yellow, 0, .26, .256, .09, .02, { emissive: 0x554400 }, 3); badge.rotation.x = Math.PI / 2;
   ball(g, P.yellow, 0, .26, .255, .085, .085, .01, { emissive: 0x554400 });
-  for (const s of [-1, 1]) rbox(g, P.tealDeep, s * .31, .26, 0, .02, .1, .2, .01);
+  for (const s of [-1, 1]) rbox(g, 0xb9c3cf, s * .31, .26, 0, .02, .1, .2, .01);
   return finish(g);
 }
 
