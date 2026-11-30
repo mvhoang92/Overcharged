@@ -270,32 +270,58 @@ async function main() {
     await page.screenshot({ path: `${OUT_DIR}/09-bike-near-conveyor.png` });
     recordStep('6. Place bike near conveyor', stepStart);
 
-    // 7. Pick matching bike order and load onto bike
+    // 7. Pick matching bike order and load onto bike.
+    // The conveyor holds CONFIG.conveyorSlots (4) orders and a new one arrives every 8s; when it is
+    // full the OLDEST waiting order is pushed off. So never chase the oldest order: prefer orders
+    // already on the floor (never pushed off), else the NEWEST bike order on the belt, and re-pick
+    // if the target still vanishes mid-walk.
     stepStart = performance.now();
+    const MIN_SLACK_SEC = 10;
+    function chooseBikeOrder(s) {
+      const ok = o => o.vehicleType === 'bike' && o.deadline - s.elapsed > MIN_SLACK_SEC;
+      const floor = s.onFloor.filter(ok);
+      if (floor.length) return floor[0].id;
+      const belt = s.waiting.filter(ok);
+      return belt.length ? belt[belt.length - 1].id : null;
+    }
     let targetOrderId = null;
-    const orderDeadline = performance.now() + 15000;
-    while (performance.now() < orderDeadline && targetOrderId === null) {
+    let pickedOrderId = null;
+    for (let attempt = 1; attempt <= 3 && pickedOrderId === null; attempt += 1) {
+      targetOrderId = null;
+      const orderDeadline = performance.now() + 15000;
+      while (performance.now() < orderDeadline && targetOrderId === null) {
+        state = await getState();
+        targetOrderId = chooseBikeOrder(state);
+        if (targetOrderId === null) await page.waitForTimeout(200);
+      }
+      if (targetOrderId === null) {
+        throw new Error('No eligible bike order found on conveyor or floor');
+      }
+      try {
+        await navigateTo(
+          s => [...s.waiting, ...s.onFloor].find(o => o.id === targetOrderId)?.position,
+          { tolerance: 0.30, label: `bike order #${targetOrderId}` },
+        );
+      } catch (err) {
+        if (attempt < 3 && String(err?.message).includes('Navigation target disappeared')) {
+          console.log(`[RETRY] bike order #${targetOrderId} left the belt before pickup (attempt ${attempt}); choosing another`);
+          continue;
+        }
+        throw err;
+      }
+      // remember which orders are bike orders right before the tap: picking takes the nearest
+      // order in range, which can be the neighbour on the belt — any bike order is fine to load
+      const before = await getState();
+      const bikeOrderIds = new Set([...before.waiting, ...before.onFloor].filter(o => o.vehicleType === 'bike').map(o => o.id));
+      await page.locator('#pick').tap();
+      await page.waitForFunction(() => window.__map1?.state?.held?.kind === 'order', { timeout: 3000 });
       state = await getState();
-      const candidates = [...state.waiting, ...state.onFloor]
-        .filter(o => o.vehicleType === 'bike' && o.deadline - state.elapsed > 4)
-        .sort((a, b) => a.deadline - b.deadline);
-      if (candidates.length) targetOrderId = candidates[0].id;
-      else await page.waitForTimeout(200);
+      if (!bikeOrderIds.has(state.held?.orderId)) {
+        throw new Error(`Expected to pick a bike order (target #${targetOrderId}), got held=${JSON.stringify(state.held)}`);
+      }
+      pickedOrderId = state.held.orderId;
     }
-    if (targetOrderId === null) {
-      throw new Error('No eligible bike order found on conveyor or floor');
-    }
-
-    await navigateTo(
-      s => [...s.waiting, ...s.onFloor].find(o => o.id === targetOrderId)?.position,
-      { tolerance: 0.30, label: `bike order #${targetOrderId}` },
-    );
-    await page.locator('#pick').tap();
-    await page.waitForFunction(() => window.__map1?.state?.held?.kind === 'order', { timeout: 3000 });
-    state = await getState();
-    if (state.held?.orderId !== targetOrderId) {
-      throw new Error(`Expected to pick order #${targetOrderId}, got held=${JSON.stringify(state.held)}`);
-    }
+    if (pickedOrderId === null) throw new Error(`Could not pick a bike order after 3 attempts (last target #${targetOrderId})`);
     await page.screenshot({ path: `${OUT_DIR}/10-picked-order.png` });
 
     await navigateTo(
@@ -313,7 +339,7 @@ async function main() {
       { timeout: 3000 },
     );
     await page.screenshot({ path: `${OUT_DIR}/11-order-loaded.png` });
-    recordStep('7. Pick & load order onto bike', stepStart, `orderId=${targetOrderId}`);
+    recordStep('7. Pick & load order onto bike', stepStart, `orderId=${pickedOrderId}`);
 
     // 8. Pick loaded bike, carry to export gate, and export
     stepStart = performance.now();
