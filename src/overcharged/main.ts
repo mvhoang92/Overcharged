@@ -75,17 +75,11 @@ const ITEM_USE: Record<ItemKind, string> = { helmet: 'Khách đi xe máy', petCa
 
 // ---------------- static stations ----------------
 const GARAGE_COLOR: Record<VehicleKind, number> = { bike: 0xff9a4a, vf5: 0x2ccbb8, vf9: 0x5a7cc8 };
-const ITEM_TINT: Record<ItemKind, number> = { helmet: 0xff5d6c, petCarrier: 0xa78bfa, box: 0x2ccbb8, coldBox: 0x3d8ef0, childSeat: 0xff8fb1, raincoat: 0xffc61a, peachBranch: 0xff9ec4, kumquatTree: 0xff9a1f };
+const ITEM_TINT: Record<ItemKind, number> = { helmet: 0xff5d6c, petCarrier: 0x9a6a48, box: 0xe9eef4, coldBox: 0x3d8ef0, childSeat: 0xff8fb1, raincoat: 0xffc61a, peachBranch: 0xff9ec4, kumquatTree: 0xff9a1f };
 let stationRefs: { wash?: THREE.Group; repair?: THREE.Group; rack?: THREE.Group } = {};
 /** Everything that depends on the level (stations, decor) lives here and is rebuilt per level. */
 const levelGroup = new THREE.Group(); scene.add(levelGroup);
 const addL = <T extends THREE.Object3D>(o: T, x: number, z: number, ry = 0, y = 0) => { o.position.set(x, y, z); o.rotation.y = ry; levelGroup.add(o); return o; };
-/** Painted floor marking (emoji/glyph), world-aligned so it always reads upright. */
-function floorDecal(glyph: string, x: number, z: number, size: number, opacity = .85) {
-  const tex = K.textTex([[glyph, 170]], { bg: 'rgba(0,0,0,0)', w: 256, h: 256, radius: 0 });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.position.set(x, .075, z); levelGroup.add(m); return m;
-}
 // Tow truck lives off-screen and drives in when a vehicle is dropped on the tow pad.
 const towTruck = K.towTruck(); towTruck.scale.setScalar(.85); towTruck.rotation.y = Math.PI / 2; towTruck.visible = false; scene.add(towTruck);
 function iconTex(key: string) { const t = new THREE.TextureLoader().load(icons[key]); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -93,11 +87,11 @@ function buildStations(slots: Slot[]) {
   for (const s of slots) {
     if (s.kind === 'gate') addL(K.gate(DEST_NAME[s.dest!].toUpperCase(), DEST_EMOJI[s.dest!], DEST_COLOR[s.dest!]), s.x, s.z - .1).scale.set(s.w / 1.75, 1, 1);
     const outward = s.x < 0 ? Math.PI / 2 : -Math.PI / 2; // edge stations put their machinery against the wall
-    if (s.kind === 'wash') { const m = addL(K.carWash(), s.x, s.z, outward); m.scale.setScalar(.9); stationRefs.wash = m; }
+    if (s.kind === 'wash') { const m = addL(K.carWash({ iconRot: -outward }), s.x, s.z, outward); m.scale.setScalar(.9); stationRefs.wash = m; }
     if (s.kind === 'charger') addL(K.charger(), s.x + .1, s.z, outward).scale.set(1.25, 1, 1);
     if (s.kind === 'garage') addL(K.bayPad(GARAGE_COLOR[s.spawns!], iconTex('v:' + s.spawns)), s.x, s.z);
     if (s.kind === 'park') addL(K.parkSpot(), s.x, s.z).scale.set(.92, 1, .95);
-    if (s.kind === 'repair') { const m = addL(K.repairBay(), s.x, s.z, outward); m.scale.set(.95, 1, .9); stationRefs.repair = m; floorDecal('🔧', s.x, s.z, 1.1, .55); }
+    if (s.kind === 'repair') { const m = addL(K.repairBay({ iconRot: -outward }), s.x, s.z, outward); m.scale.setScalar(.9); stationRefs.repair = m; }
     if (s.kind === 'crate') addL(K.itemCrate(ITEM_MODEL[s.item!], iconTex('i:' + s.item), ITEM_TINT[s.item!], ITEM_SCALE), s.x, s.z);
     if (s.kind === 'return') addL(K.towPad(), s.x, s.z);
     if (s.kind === 'extinguisher') stationRefs.rack = addL(K.extinguisherRack(), s.x, s.z);
@@ -137,10 +131,10 @@ function rebuildWorld() {
 }
 
 // ---------------- vehicle views ----------------
-const MUD_SPOTS: Record<VehicleKind, number[][]> = {
-  bike: [[.2, .55, -.1, .08], [-.2, .5, -.2, .08], [.15, .38, .3, .07], [-.2, .62, .25, .07]],
-  vf5: K.carMud,
-  vf9: K.carMud.map(([x, y, z, s]: number[]) => [x * 1.1, y + .1, z * 1.3, s]),
+const MUD_SPOTS: Record<VehicleKind, (number | string)[][]> = {
+  bike: [[.08, .62, -.1, .12], [-.1, .6, -.32, .1], [.2, .36, .05, .12, 'x'], [-.2, .38, -.15, .12, 'x'], [.15, .55, .3, .1, 'x'], [-.15, .5, .32, .1, 'x']],
+  vf5: K.carMudSpots(K.VF5_SHAPE),
+  vf9: K.carMudSpots(K.VF9_SHAPE),
 };
 interface VView { charred?: boolean; flames: THREE.Group; smoking?: boolean; dmg: THREE.Group; born: number; g: THREE.Group; body: THREE.Group; mud: THREE.Group; smoke: THREE.Group; holder: THREE.Group; itemKey: string; kind: VehicleKind; bubble: HTMLElement; ring: HTMLElement }
 const views = new Map<number, VView>();
@@ -169,7 +163,11 @@ function disposeView(id: number) { const w = views.get(id); if (!w) return; scen
 // ---------------- player ----------------
 const player = K.chibi({ shirt: P.teal, hair: P.hairDark, style: 'spiky', accent: P.yellow });
 player.scale.setScalar(1.2); player.userData.head.rotation.x = -.4; scene.add(player);
-const handHolder = K.G(); handHolder.position.set(0, .48, .4); player.add(handHolder);
+// everything is carried overhead (stays visible when the player faces away from the camera);
+// only the extinguisher drops to chest height while actively spraying
+const HAND_OVERHEAD = [0, 1.52, 0] as const, HAND_FRONT = [0, .48, .4] as const;
+const handHolder = K.G(); handHolder.position.set(...HAND_OVERHEAD); player.add(handHolder);
+let sprayingNow = false;
 let handKind: ItemKind | 'tool' | null = null;
 
 // target highlight frame
@@ -294,7 +292,7 @@ function handleEvent(e: GameEvent) {
   if (e.type === 'throw') {
     const m = ITEM_MODEL[e.kind](); m.scale.setScalar(ITEM_SCALE); scene.add(m);
     const { from, to } = e;
-    fxs.push({ t: 0, dur: .38, update: k => { m.position.set(from.x + (to!.x - from.x) * k, 1 + Math.sin(k * Math.PI) * 1.6 + (e.hit ? k * .3 : -k), from.z + (to!.z - from.z) * k); m.rotation.y = k * 8; }, done: () => { scene.remove(m); disposeTree(m); } });
+    fxs.push({ t: 0, dur: .38, update: k => { m.position.set(from.x + (to!.x - from.x) * k, 1.75 + Math.sin(k * Math.PI) * 1.2 + (e.hit ? -k * .45 : -k * 1.75), from.z + (to!.z - from.z) * k); m.rotation.y = k * 8; }, done: () => { scene.remove(m); disposeTree(m); } });
     if (!e.hit) setTimeout(() => toast('Ném trượt! Đồ rơi mất'), 300);
     beep([520, 780], .05, 'triangle', .06); buzz(HAPTIC.throw);
   }
@@ -438,7 +436,9 @@ function syncVehicles(t: number, repairing: boolean) {
   const p = st.player;
   player.position.set(p.x, 0, p.z); player.rotation.y = p.face;
   const held = p.held;
-  const mode = held?.type === 'vehicle' ? 'carryHigh' : held?.type === 'item' || held?.type === 'tool' ? 'carry' : repairing || (performance.now() - lastScrub < 250) ? 'scrub' : 'idle';
+  const aiming = held?.type === 'tool' && sprayingNow;
+  handHolder.position.set(...(aiming ? HAND_FRONT : HAND_OVERHEAD));
+  const mode = aiming ? 'carry' : held ? 'carryHigh' : repairing || (performance.now() - lastScrub < 250) ? 'scrub' : 'idle';
   K.poseChibi(player, mode, t, p.moving);
   const hk: ItemKind | 'tool' | null = held?.type === 'item' ? held.kind : held?.type === 'tool' ? 'tool' : null;
   if (hk !== handKind) { handHolder.clear(); handKind = hk; if (hk) { const m = hk === 'tool' ? K.extinguisher() : ITEM_MODEL[hk](); m.scale.setScalar((hk === 'tool' ? .9 : ITEM_SCALE) / player.scale.x); handHolder.add(m); } }
@@ -543,7 +543,7 @@ function frameLoop(now: number) {
   if (running) {
     const { mx, mz } = readMove();
     tick(st, dt, { mx, mz, dash: dashQueued }); dashQueued = false;
-    const spraying = useHeld && useHold(st, dt);
+    const spraying = useHeld && useHold(st, dt); sprayingNow = spraying;
     const rp = target(st), rv = rp?.vehicle != null ? st.vehicles.get(rp.vehicle) : null;
     if (!st.player.held && rp?.kind === 'repair' && rv && performance.now() - lastScrub < 250) repairing = true; // sparks only on a vehicle
     if ((repairing || spraying) && (hapticT -= dt) <= 0) { buzz(8); hapticT = .15; }
