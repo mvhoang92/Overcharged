@@ -142,3 +142,7 @@ body { display: grid; place-items: center; }
 .stars span { display: inline-block; }
 .stars .on { animation: starPop .45s cubic-bezier(.3,1.8,.5,1) both; }
 @keyframes starPop { from { transform: scale(0) rotate(-40deg); } }
+
+/* mute toggle: round pill left of the score, stays clickable above menus */
+.pill.mute { left: 10px; top: 12px; width: 40px; padding: 0; justify-content: center; border: 0; font: inherit; font-size: 19px; cursor: pointer; z-index: 25; }
+.pill.mute:active { transform: scale(.92); }
