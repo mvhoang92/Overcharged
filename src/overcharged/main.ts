@@ -5,6 +5,7 @@ import {
   type Cargo, type Dest, type GameEvent, type ItemKind, type Slot, type State, type Vehicle, type VehicleKind,
 } from './sim';
 import './style.css';
+import { createOcSfx, endSound, grabSound, soundForEvent, tapSound } from './sfx';
 
 // The art kit is loosely typed (procedural, @ts-nocheck); treat it as `any` here.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -142,7 +143,7 @@ const MUD_SPOTS: Record<VehicleKind, number[][]> = {
   vf5: K.carMud,
   vf9: K.carMud.map(([x, y, z, s]: number[]) => [x * 1.1, y + .1, z * 1.3, s]),
 };
-interface VView { charred?: boolean; flames: THREE.Group; smoking?: boolean; dmg: THREE.Group; born: number; g: THREE.Group; body: THREE.Group; mud: THREE.Group; smoke: THREE.Group; holder: THREE.Group; itemKey: string; kind: VehicleKind; bubble: HTMLElement; ring: HTMLElement }
+interface VView { full?: boolean; charred?: boolean; flames: THREE.Group; smoking?: boolean; dmg: THREE.Group; born: number; g: THREE.Group; body: THREE.Group; mud: THREE.Group; smoke: THREE.Group; holder: THREE.Group; itemKey: string; kind: VehicleKind; bubble: HTMLElement; ring: HTMLElement }
 const views = new Map<number, VView>();
 function makeView(v: Vehicle): VView {
   const g = new THREE.Group(), body = VEHICLE_MODEL[v.kind]();
@@ -219,20 +220,15 @@ function place(e: HTMLElement, [x, y]: [number, number]) { e.style.transform = `
 
 
 // ---------------- audio ----------------
-let actx: AudioContext | null = null;
-function beep(freqs: number[], dur = .09, type: OscillatorType = 'sine', vol = .08) {
-  if (!actx) return;
-  const t0 = actx.currentTime;
-  freqs.forEach((f, i) => {
-    const o = actx!.createOscillator(), g = actx!.createGain();
-    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t0 + i * dur); g.gain.exponentialRampToValueAtTime(.001, t0 + (i + 1) * dur + .05);
-    o.connect(g).connect(actx!.destination); o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + .06);
-  });
+const sfx = createOcSfx();
+function syncMute() {
+  const b = $('#mute'), m = sfx.isMuted();
+  b.textContent = m ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(m)); b.setAttribute('aria-label', m ? 'Bật âm thanh' : 'Tắt âm thanh');
 }
 /** Haptics (Android Chrome & most Android browsers; iOS Safari has no Vibration API, so this is a no-op there). */
 const HAPTIC = { tap: 10, scrub: 6, served: [25, 40, 70], expired: [160], reject: [25, 30, 25], burnt: [90, 60, 90], order: [15], throw: [12], smoke: [50, 50, 50], levelUp: [30, 40, 30, 40, 90] };
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch { /* unsupported */ } }
-function unlockAudio() { if (!actx) { try { actx = new AudioContext(); } catch { /* no audio */ } } actx?.resume(); }
+function unlockAudio() { sfx.unlock(); }
 
 // ---------------- game state & UI ----------------
 let st: State = createState();
@@ -270,6 +266,7 @@ function toast(msg: string) { hud.toast.textContent = msg; hud.toast.classList.a
 interface Fx { t: number; dur: number; update: (k: number) => void; done: () => void }
 const fxs: Fx[] = [];
 function handleEvent(e: GameEvent) {
+  const snd = soundForEvent(e); if (snd) sfx.play(snd);
   if (e.type === 'served') {
     const w = views.get(e.vehicle.id); if (!w) return;
     w.bubble.remove(); w.ring.remove(); views.delete(e.vehicle.id);
@@ -280,27 +277,41 @@ function handleEvent(e: GameEvent) {
       else { const q = (k - .35) / .65; w.g.rotation.y = Math.PI / 2; w.g.position.set(sx + q * q * 16, 0, sz - 3.4); }
     }, done: () => { scene.remove(w.g); disposeTree(w.g); } });
     popup(`+${e.points}`, sx, 2.2, sz, 'good');
-    beep([660, 880, 1320], .08, 'triangle', .09); buzz(HAPTIC.served);
+    buzz(HAPTIC.served);
   }
   if (e.type === 'returned') {
-    popup(`-${CFG.returnFee}`, e.slot.x, 1.8, e.slot.z, 'bad'); beep([300, 200], .08, 'square', .05);
+    popup(`-${CFG.returnFee}`, e.slot.x, 1.8, e.slot.z, 'bad');
   }
-  if (e.type === 'expired') { toast(`Khách hủy chuyến ${VEHICLE_NAME[e.order.vehicle]} → ${DEST_NAME[e.order.dest]}`); beep([220, 160], .14, 'sawtooth', .05); buzz(HAPTIC.expired); }
-  if (e.type === 'newOrder') { beep([880, 1175], .06, 'sine', .06); buzz(HAPTIC.order); }
-  if (e.type === 'tutorialDone') { banner('Xong học việc!', 'Ca thật bắt đầu: 3 phút, khách đặt liên tục'); beep([523, 659, 784, 1046], .1, 'triangle', .09); buzz(HAPTIC.levelUp); }
-  if (e.type === 'reject') { toast(e.reason); beep([180], .07, 'square', .04); buzz(HAPTIC.reject); }
-  if (e.type === 'fire') { toast('🔥 Quá sạc, xe bốc cháy! Lấy bình cứu hoả'); beep([140, 110, 140], .15, 'sawtooth', .07); buzz(HAPTIC.burnt); }
-  if (e.type === 'extinguished') { popup('Đã dập lửa!', e.slot.x, 2, e.slot.z, 'good'); toast('Xe cháy rụi: bê ra xe cẩu'); beep([700, 500], .08, 'triangle', .06); }
+  if (e.type === 'expired') { toast(`Khách hủy chuyến ${VEHICLE_NAME[e.order.vehicle]} → ${DEST_NAME[e.order.dest]}`); buzz(HAPTIC.expired); }
+  if (e.type === 'newOrder') buzz(HAPTIC.order);
+  if (e.type === 'tutorialDone') { banner('Xong học việc!', 'Ca thật bắt đầu: 3 phút, khách đặt liên tục'); buzz(HAPTIC.levelUp); }
+  if (e.type === 'reject') { toast(e.reason); buzz(HAPTIC.reject); }
+  if (e.type === 'fire') { toast('🔥 Quá sạc, xe bốc cháy! Lấy bình cứu hoả'); buzz(HAPTIC.burnt); }
+  if (e.type === 'extinguished') { popup('Đã dập lửa!', e.slot.x, 2, e.slot.z, 'good'); toast('Xe cháy rụi: bê ra xe cẩu'); }
   if (e.type === 'throw') {
     const m = ITEM_MODEL[e.kind](); m.scale.setScalar(ITEM_SCALE); scene.add(m);
     const { from, to } = e;
     fxs.push({ t: 0, dur: .38, update: k => { m.position.set(from.x + (to!.x - from.x) * k, 1 + Math.sin(k * Math.PI) * 1.6 + (e.hit ? k * .3 : -k), from.z + (to!.z - from.z) * k); m.rotation.y = k * 8; }, done: () => { scene.remove(m); disposeTree(m); } });
-    if (!e.hit) setTimeout(() => toast('Ném trượt! Đồ rơi mất'), 300);
-    beep([520, 780], .05, 'triangle', .06); buzz(HAPTIC.throw);
+    if (!e.hit) { setTimeout(() => toast('Ném trượt! Đồ rơi mất'), 300); sfx.play('throwMiss'); }
+    buzz(HAPTIC.throw);
   }
 }
 
 // ---------------- input ----------------
+/** CẦM with a sound picked from what the hands held before/after. */
+function doGrab() {
+  const before = st.player.held, tg = target(st), n = st.events.length;
+  grab(st);
+  const sounded = st.events.slice(n).some(e => soundForEvent(e) != null);
+  const snd = grabSound(before, st.player.held, sounded, tg?.kind); if (snd) sfx.play(snd);
+}
+/** THAO TÁC tap with scrub / wrench / fixed sounds. */
+function doTap() {
+  const tg = target(st), v = tg?.vehicle != null && !st.player.held ? st.vehicles.get(tg.vehicle) : undefined;
+  const snap = () => v ? { dirt: v.dirt, broken: v.broken, repair: v.repair } : null;
+  const b = snap(); useTap(st);
+  const snd = tapSound(b, snap()); if (snd) sfx.play(snd);
+}
 const keys = new Set<string>();
 let useHeld = false, dashQueued = false;
 const stick = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
@@ -308,9 +319,10 @@ addEventListener('keydown', e => {
   if (running && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code); unlockAudio();
+  if (e.code === 'KeyM') { sfx.toggleMuted(); syncMute(); }
   if (!running) return;
-  if (e.code === 'Space' || e.code === 'KeyJ') { grab(st); beep([520], .04, 'triangle', .05); }
-  if (e.code === 'KeyE' || e.code === 'KeyK') { useTap(st); useHeld = true; }
+  if (e.code === 'Space' || e.code === 'KeyJ') doGrab();
+  if (e.code === 'KeyE' || e.code === 'KeyK') { doTap(); useHeld = true; }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyL') dashQueued = true;
 });
 addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyE' || e.code === 'KeyK') useHeld = false; });
@@ -338,8 +350,8 @@ function bindBtn(id: string, down: () => void, up?: () => void) {
   const release = () => { b.classList.remove('press'); up?.(); };
   b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release);
 }
-bindBtn('#btn-grab', () => { grab(st); beep([520], .04, 'triangle', .05); buzz(HAPTIC.tap); });
-bindBtn('#btn-use', () => { useTap(st); useHeld = true; buzz(HAPTIC.scrub); }, () => { useHeld = false; });
+bindBtn('#btn-grab', () => { doGrab(); buzz(HAPTIC.tap); });
+bindBtn('#btn-use', () => { doTap(); useHeld = true; buzz(HAPTIC.scrub); }, () => { useHeld = false; });
 bindBtn('#btn-dash', () => { dashQueued = true; buzz(HAPTIC.tap); });
 
 function readMove() {
@@ -388,7 +400,10 @@ function syncVehicles(t: number, repairing: boolean) {
     w.flames.visible = pr.burning;
     if (pr.burning) w.flames.children.forEach((c, i) => { const f = .75 + .35 * Math.abs(Math.sin(t * 11 + i * 1.7)); c.scale.set(f, f * (.8 + (v.fire ?? 1) * .5), f); });
     if (pr.charred && !w.charred) { w.charred = true; K.charr(w.body); w.mud.visible = false; w.dmg.visible = false; }
-    if (pr.smoking && !w.smoking) buzz(HAPTIC.smoke);
+    if (pr.smoking && !w.smoking) { buzz(HAPTIC.smoke); sfx.play('smoke'); }
+    const full = s?.kind === 'charger' && v.battery >= 1 && !pr.charred;
+    if (full && !w.full) sfx.play('charged');
+    w.full = full;
     w.smoking = pr.smoking;
     if (pr.smoking) w.smoke.children.forEach((c, i) => { c.position.y = ROOF[v.kind] + .2 + ((t * .8 + i * .33) % 1) * .9; (c as THREE.Mesh).scale.setScalar(.12 + ((t * .8 + i * .33) % 1) * .18); });
     w.body.rotation.z = v.broken ? -.04 : 0; w.dmg.visible = v.broken && !pr.charred;
@@ -448,7 +463,7 @@ function syncVehicles(t: number, repairing: boolean) {
   highlight.visible = !!tg;
   if (tg) { highlight.position.set(tg.x, .09, tg.z); highlight.scale.set(tg.w + .35, tg.d + .35, 1); (highlight.material as THREE.MeshBasicMaterial).opacity = .65 + Math.sin(t * 8) * .3; }
 }
-let lastScrub = 0, hapticT = 0;
+let lastScrub = 0, hapticT = 0, sprayT = 0;
 
 // ---------------- tutorial guide ----------------
 const arrow = el('div', 'guide-arrow', '<svg viewBox="0 0 64 72"><path d="M20 4h24v30h14L32 66 6 34h14z" fill="#ffd54d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>');
@@ -542,11 +557,14 @@ function frameLoop(now: number) {
   let repairing = false;
   if (running) {
     const { mx, mz } = readMove();
+    const cd0 = st.player.dashCd;
     tick(st, dt, { mx, mz, dash: dashQueued }); dashQueued = false;
+    if (st.player.dashCd > cd0) sfx.play('dash');
     const spraying = useHeld && useHold(st, dt);
     const rp = target(st), rv = rp?.vehicle != null ? st.vehicles.get(rp.vehicle) : null;
     if (!st.player.held && rp?.kind === 'repair' && rv && performance.now() - lastScrub < 250) repairing = true; // sparks only on a vehicle
     if ((repairing || spraying) && (hapticT -= dt) <= 0) { buzz(8); hapticT = .15; }
+    if (spraying && (sprayT -= dt) <= 0) { sfx.play('spray'); sprayT = .14; }
     if (useHeld && st.player.held?.type === 'tool') sprayFx();
     for (const e of st.events) handleEvent(e);
     st.events.length = 0;
@@ -604,7 +622,7 @@ function startGame(levelIndex = chosen) {
   st = createState(Date.now(), levelIndex); rebuildWorld();
   running = true; last = performance.now();
   startEl.classList.add('hide'); endEl.classList.add('hide');
-  unlockAudio(); beep([523, 659, 784], .09, 'triangle', .08);
+  unlockAudio(); sfx.play('start');
   if (levelIndex > 0) banner(`Màn ${st.level.id} · ${st.level.name}`, st.level.sub);
 }
 function endGame() {
@@ -620,13 +638,15 @@ function endGame() {
   $('#btn-next').style.display = next ? '' : 'none';
   $('#end-kicker').textContent = `HẾT CA · MÀN ${st.level.id}`;
   endEl.classList.remove('hide');
-  beep(n >= 3 ? [523, 659, 784, 1046] : n >= 1 ? [523, 659, 784] : [392, 330], .12, 'triangle', .08);
+  sfx.play(endSound(n));
 }
 $('#btn-start').addEventListener('click', () => startGame());
 $('#btn-again').addEventListener('click', () => startGame(LEVELS.indexOf(st.level)));
 $('#btn-next').addEventListener('click', () => startGame(LEVELS.indexOf(st.level) + 1));
 $('#btn-menu').addEventListener('click', () => { endEl.classList.add('hide'); startEl.classList.remove('hide'); renderLevels(); });
 $('#unlock-all').addEventListener('click', e => { e.preventDefault(); unlockAll = true; renderLevels(); });
+$('#mute').addEventListener('click', e => { e.stopPropagation(); const m = sfx.toggleMuted(); if (!m) sfx.unlock(); syncMute(); });
+syncMute();
 renderLevels();
 requestAnimationFrame(frameLoop);
 (window as unknown as { __game: () => State }).__game = () => st;
