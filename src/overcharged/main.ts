@@ -132,7 +132,7 @@ function syncBayRings() {
 }
 function rebuildWorld() {
   for (const e of bayRings.values()) e.remove(); bayRings.clear();
-  levelGroup.clear(); stationRefs = {};
+  disposeTree(levelGroup, true); levelGroup.clear(); stationRefs = {};
   buildStations(st.slots); buildDecor(st.level);
 }
 
@@ -157,7 +157,14 @@ function makeView(v: Vehicle): VView {
   const ring = el('div', 'ring'); worldUi.append(ring);
   return { flames, dmg, born: performance.now(), g, body, mud, smoke, holder, itemKey: '', kind: v.kind, bubble, ring };
 }
-function disposeView(id: number) { const w = views.get(id); if (!w) return; scene.remove(w.g); w.bubble.remove(); w.ring.remove(); views.delete(id); }
+/** Free GPU buffers of a removed subtree. Materials come from kit's shared cache, so only geometries (and, on level rebuild, textures) are released. */
+function disposeTree(o: THREE.Object3D, textures = false) {
+  o.traverse((n: any) => {
+    n.geometry?.dispose?.();
+    if (textures) for (const m of [].concat(n.material ?? [])) (m as any).map?.dispose?.();
+  });
+}
+function disposeView(id: number) { const w = views.get(id); if (!w) return; scene.remove(w.g); disposeTree(w.g); w.bubble.remove(); w.ring.remove(); views.delete(id); }
 
 // ---------------- player ----------------
 const player = K.chibi({ shirt: P.teal, hair: P.hairDark, style: 'spiky', accent: P.yellow });
@@ -271,7 +278,7 @@ function handleEvent(e: GameEvent) {
     fxs.push({ t: 0, dur: 2.2, update: k => {
       if (k < .35) { const q = k / .35; w.g.position.set(sx, 0, sz - q * q * 3.4); w.g.rotation.y = Math.PI; }
       else { const q = (k - .35) / .65; w.g.rotation.y = Math.PI / 2; w.g.position.set(sx + q * q * 16, 0, sz - 3.4); }
-    }, done: () => scene.remove(w.g) });
+    }, done: () => { scene.remove(w.g); disposeTree(w.g); } });
     popup(`+${e.points}`, sx, 2.2, sz, 'good');
     beep([660, 880, 1320], .08, 'triangle', .09); buzz(HAPTIC.served);
   }
@@ -287,7 +294,7 @@ function handleEvent(e: GameEvent) {
   if (e.type === 'throw') {
     const m = ITEM_MODEL[e.kind](); m.scale.setScalar(ITEM_SCALE); scene.add(m);
     const { from, to } = e;
-    fxs.push({ t: 0, dur: .38, update: k => { m.position.set(from.x + (to!.x - from.x) * k, 1 + Math.sin(k * Math.PI) * 1.6 + (e.hit ? k * .3 : -k), from.z + (to!.z - from.z) * k); m.rotation.y = k * 8; }, done: () => scene.remove(m) });
+    fxs.push({ t: 0, dur: .38, update: k => { m.position.set(from.x + (to!.x - from.x) * k, 1 + Math.sin(k * Math.PI) * 1.6 + (e.hit ? k * .3 : -k), from.z + (to!.z - from.z) * k); m.rotation.y = k * 8; }, done: () => { scene.remove(m); disposeTree(m); } });
     if (!e.hit) setTimeout(() => toast('Ném trượt! Đồ rơi mất'), 300);
     beep([520, 780], .05, 'triangle', .06); buzz(HAPTIC.throw);
   }
@@ -298,7 +305,7 @@ const keys = new Set<string>();
 let useHeld = false, dashQueued = false;
 const stick = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
 addEventListener('keydown', e => {
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (running && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code); unlockAudio();
   if (!running) return;
@@ -475,7 +482,7 @@ function actionFaces(): { use: [string, string, boolean]; grab: [string, string]
   let grabFace: [string, string] = ['✋', 'CẦM'];
   if (held?.type === 'vehicle') grabFace = ['⬇️', 'ĐẶT'];
   else if (held?.type === 'tool') grabFace = tg?.kind === 'extinguisher' ? ['↩️', 'CẤT'] : ['🧯', 'CẦM BÌNH'];
-  else if (held?.type === 'item') grabFace = tg?.kind === 'crate' && tg.item === held.kind ? ['↩️', 'CẤT'] : tv && tg?.kind !== 'garage' ? ['🔩', 'GẮN'] : ['✋', 'ĐANG CẦM'];
+  else if (held?.type === 'item') grabFace = tg?.kind === 'crate' && tg.item === held.kind ? ['↩️', 'CẤT'] : tv && tg?.kind !== 'garage' && tg?.kind !== 'return' ? ['🔩', 'GẮN'] : ['✋', 'ĐANG CẦM'];
   return { use, grab: grabFace };
 }
 let lastFaces = '';
@@ -536,9 +543,10 @@ function frameLoop(now: number) {
   if (running) {
     const { mx, mz } = readMove();
     tick(st, dt, { mx, mz, dash: dashQueued }); dashQueued = false;
-    if (useHeld) repairing = useHold(st, dt); // spraying
-    const rp = target(st); if (!st.player.held && rp?.kind === 'repair' && performance.now() - lastScrub < 250) repairing = true;
-    if (repairing && (hapticT -= dt) <= 0) { buzz(8); hapticT = .15; }
+    const spraying = useHeld && useHold(st, dt);
+    const rp = target(st), rv = rp?.vehicle != null ? st.vehicles.get(rp.vehicle) : null;
+    if (!st.player.held && rp?.kind === 'repair' && rv && performance.now() - lastScrub < 250) repairing = true; // sparks only on a vehicle
+    if ((repairing || spraying) && (hapticT -= dt) <= 0) { buzz(8); hapticT = .15; }
     if (useHeld && st.player.held?.type === 'tool') sprayFx();
     for (const e of st.events) handleEvent(e);
     st.events.length = 0;

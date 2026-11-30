@@ -303,4 +303,40 @@ describe('overcharged sim', () => {
       expect(stars(L.stars[4] + 500, L)).toBe(5);
     }
   });
+  it('throwing never silently loses an item: duplicate/full vehicles refuse, towed/charred are skipped', () => {
+    const st = createState(3);
+    const ws = find(st, 'wash');
+    st.vehicles.set(50, { id: 50, kind: 'bike', dirt: 0, battery: 1, broken: false, repair: 0, items: ['helmet'], overcharge: 0 });
+    ws.vehicle = 50; standAt(st, ws);
+    st.player.held = { type: 'item', kind: 'helmet' };
+    useTap(st); // already has a helmet → refused, stays in hand
+    expect(st.player.held).toEqual({ type: 'item', kind: 'helmet' });
+    st.vehicles.get(50)!.items = ['box', 'raincoat']; // full bike
+    useTap(st);
+    expect(st.player.held).toEqual({ type: 'item', kind: 'helmet' });
+    expect(st.vehicles.get(50)!.items).toEqual(['box', 'raincoat']);
+    // charred vehicle in the line of fire is skipped (item flies past, not attached)
+    st.vehicles.get(50)!.items = []; st.vehicles.get(50)!.charred = true;
+    useTap(st);
+    expect(st.player.held).toBeNull();
+    expect(st.vehicles.get(50)!.items).toEqual([]);
+    // tow pad vehicle is skipped too
+    const rb = find(st, 'return');
+    st.vehicles.set(51, { id: 51, kind: 'vf5', dirt: 0, battery: 1, broken: false, repair: 0, items: [], overcharge: 0 });
+    rb.vehicle = 51; rb.towT = 2; standAt(st, rb);
+    st.player.held = { type: 'item', kind: 'box' };
+    useTap(st);
+    expect(st.vehicles.get(51)!.items).toEqual([]);
+  });
+
+  it('cannot attach an item to a vehicle waiting for the tow truck', () => {
+    const st = createState(3);
+    const rb = find(st, 'return');
+    st.vehicles.set(52, { id: 52, kind: 'vf5', dirt: 0, battery: 1, broken: false, repair: 0, items: [], overcharge: 0 });
+    rb.vehicle = 52; rb.towT = 2; standAt(st, rb);
+    st.player.held = { type: 'item', kind: 'box' };
+    grab(st);
+    expect(st.player.held).toEqual({ type: 'item', kind: 'box' });
+    expect(st.vehicles.get(52)!.items).toEqual([]);
+  });
 });

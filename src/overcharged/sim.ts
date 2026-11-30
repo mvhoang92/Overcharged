@@ -321,6 +321,7 @@ export function grab(st: State) {
   if (s.kind === 'crate' && s.item === held.kind) { p.held = null; return; }
   if (s.vehicle != null && s.kind !== 'garage') {
     const v = st.vehicles.get(s.vehicle)!;
+    if (s.kind === 'return') { st.events.push({ type: 'reject', reason: 'Xe này đang chờ cẩu đi rồi' }); return; }
     if (problems(v).charred) { st.events.push({ type: 'reject', reason: 'Xe cháy rụi rồi, gắn đồ làm gì nữa' }); return; }
     const r = attach(v, held.kind);
     if (!r.ok) { st.events.push({ type: 'reject', reason: 'Xe đã có món này rồi' }); return; }
@@ -335,7 +336,7 @@ export function grab(st: State) {
 export function useTap(st: State) {
   if (st.over) return;
   const p = st.player;
-  if (p.held?.type === 'item') { throwItem(st, p.held.kind); p.held = null; return; }
+  if (p.held?.type === 'item') { if (throwItem(st, p.held.kind)) p.held = null; return; }
   if (p.held) return;
   const s = target(st);
   if (s?.kind === 'wash' && s.vehicle != null) {
@@ -372,12 +373,16 @@ function spray(st: State, dt: number) {
   return true;
 }
 
-function throwItem(st: State, kind: ItemKind) {
+/** Throw the held item forward. Returns false (item stays in hand) when the vehicle in the line of fire can't take it. */
+function throwItem(st: State, kind: ItemKind): boolean {
   const p = st.player;
   const fx = Math.sin(p.face), fz = Math.cos(p.face);
   let hit: Slot | null = null, best = Infinity;
   for (const s of st.slots) {
-    if (s.vehicle == null || s.kind === 'garage') continue;
+    // garages, the tow pad and burnt/burning vehicles never take items: throws fly past them
+    if (s.vehicle == null || s.kind === 'garage' || s.kind === 'return') continue;
+    const pr = problems(st.vehicles.get(s.vehicle)!);
+    if (pr.charred || pr.burning) continue;
     const vx = s.x - p.x, vz = s.z - p.z;
     const along = vx * fx + vz * fz; if (along <= 0 || along > 6.5) continue;
     const side = Math.abs(vx * fz - vz * fx);
@@ -385,12 +390,17 @@ function throwItem(st: State, kind: ItemKind) {
     if (along < best) { best = along; hit = s; }
   }
   if (hit) {
-    const v = st.vehicles.get(hit.vehicle!)!; attach(v, kind);
+    const v = st.vehicles.get(hit.vehicle!)!;
+    // forgiving: never silently lose an item mid-air — refuse the throw instead
+    if (v.items.includes(kind)) { st.events.push({ type: 'reject', reason: 'Xe đã có món này rồi' }); return false; }
+    if (v.items.length >= CAPACITY[v.kind]) { st.events.push({ type: 'reject', reason: 'Xe đầy đồ rồi, lại gần để đổi món' }); return false; }
+    attach(v, kind);
     st.events.push({ type: 'throw', kind, from: { x: p.x, z: p.z }, to: { x: hit.x, z: hit.z }, hit: v.id });
     if (hit.kind === 'gate') tryDispatch(st, hit);
   } else {
     st.events.push({ type: 'throw', kind, from: { x: p.x, z: p.z }, to: { x: p.x + fx * 5, z: p.z + fz * 5 }, hit: null });
   }
+  return true;
 }
 
 function tryDispatch(st: State, s: Slot) {
